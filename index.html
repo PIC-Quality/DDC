@@ -634,6 +634,8 @@
         const EMPTY_FILE_LABEL = 'N/A';
         const STORAGE_KEY = 'pic_ddc_lock_settings_v1';
         const GEMINI_KEY_STORAGE = 'pic_ddc_gemini_api_key';
+        const APPS_SCRIPT_URL = 'วาง_WEB_APP_URL_ของคุณที่นี่';
+let currentUserRole = { canEditIDCStatus: false, canEditDARStatus: false, canOpenLockedDocs: false };
 
         // ลิงก์ Google Drive สำหรับอัปโหลด DAR และดึงข้อมูลเข้าแต่ละแผนก/ประเภทเอกสาร
         const DRIVE_DAR_UPLOAD_FOLDER_URL = 'https://drive.google.com/drive/folders/1zlzgroYJa7crHH6LsPkmroR5cd-yB35e?usp=drive_link';
@@ -856,7 +858,45 @@
             renderTable();
         }
 
-        function updateIdcStatus(idcCode, newStatus) {
+
+        async function refreshCurrentUserPermission() {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith('วาง_')) return;
+    try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=getAdminPermissions&email=${encodeURIComponent(currentUserEmail)}`);
+        const data = await res.json();
+        if (data && data.ok) {
+            currentUserRole = data;
+        }
+    } catch (_) {}
+}
+
+async function canUpdateStatus(target, ownerEmail) {
+    const email = String(currentUserEmail || '').trim().toLowerCase();
+    const uploader = String(ownerEmail || '').trim().toLowerCase();
+    const roleAllowed = target === 'IDC' ? currentUserRole.canEditIDCStatus : currentUserRole.canEditDARStatus;
+
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.startsWith('วาง_')) {
+        return Boolean(roleAllowed || !uploader || uploader === email);
+    }
+
+    try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'checkStatusPermission',
+                email,
+                ownerEmail: uploader,
+                target
+            })
+        });
+        const data = await res.json();
+        return Boolean(data && data.ok && data.allowed);
+    } catch (_) {
+        return Boolean(roleAllowed || (uploader && uploader === email));
+    }
+}
+        function async function updateIdcStatus(idcCode, newStatus) {
             const item = idcDocs.find(x => x.idcCode === idcCode);
             if (!item) return;
             item.status = newStatus;
@@ -1000,6 +1040,7 @@
                     sender: `${deptLabel} (${currentUserEmail})`,
                     date: formattedDate,
                     status: 'ขอจัดทำ'
+                    ownerEmail: currentUserEmail,
                 });
             });
 
@@ -1270,6 +1311,7 @@
                 date: formattedDate,
                 files,
                 status: 'รอดำเนินการ'
+                ownerEmail: currentUserEmail,
             });
 
             if (selectedDarFiles.length) {
@@ -1898,10 +1940,11 @@
             if (idx !== -1) { newsletters.splice(idx, 1); renderNewsletterSystem(); }
         }
 
-        function handleLogin() {
-            currentUserEmail = document.getElementById('login-email').value.trim().toLowerCase() || 'user@phuketinter.com';
-            showDashboard();
-        }
+        async function handleLogin() {
+    currentUserEmail = document.getElementById('login-email').value.trim().toLowerCase() || 'user@phuketinter.com';
+    await refreshCurrentUserPermission();
+    showDashboard();
+}
 
         function showDashboard() {
             document.getElementById('login-page').classList.add('hidden');
