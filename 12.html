@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDC ศูนย์ควบคุมเอกสาร - PIC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+        .ddc-rounded-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .ddc-rounded-table thead th:first-child {
+            border-top-left-radius: 12px;
+        }
+        .ddc-rounded-table thead th:last-child {
+            border-top-right-radius: 12px;
+        }
+        .ddc-rounded-table tbody tr:last-child td:first-child {
+            border-bottom-left-radius: 12px;
+        }
+        .ddc-rounded-table tbody tr:last-child td:last-child {
+            border-bottom-right-radius: 12px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#f4f7fb] text-slate-800">
+
+    <!-- ======================================================= -->
+    <!-- 1. หน้า DDC ล็อกอิน (Login Page) -->
+    <!-- ======================================================= -->
+    <div id="login-page" class="flex min-h-screen flex-col items-center justify-center p-4 relative">
+        <div class="absolute top-0 left-0 right-0 flex items-center justify-between p-5 text-[#071b87]">
+            <div class="flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-full bg-white border border-slate-200 p-1">
+                    <span class="font-bold text-xs text-[#071b87]">QA</span>
+                </div>
+                <span class="font-bold text-sm">DDC · PIC</span>
+            </div>
+            <button type="button" onclick="toggleLang()" class="lang-toggle-btn rounded-full border border-[#071b87]/30 bg-white px-3.5 py-1.5 text-xs font-bold text-[#071b87] shadow-sm hover:bg-[#eef3ff] transition">
+                TH | EN
+            </button>
+        </div>
+
+        <div class="w-full max-w-[460px] rounded-2xl border border-[#dce5f3] bg-white p-8 shadow-[0_18px_50px_rgba(5,24,93,0.08)] sm:p-10">
+            <div class="flex justify-center mb-5">
+                <div class="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#071b87] bg-white text-[#071b87] font-bold text-xl p-1 shadow-sm">
+                    QA
+                </div>
+            </div>
+            <h1 id="login-title" class="text-center text-2xl font-bold text-[#071b87]">เข้าสู่ระบบ DDC</h1>
+            <p id="login-subtitle" class="mt-2 text-center text-sm leading-6 text-slate-500">กรอกอีเมลและรหัสผ่านเพื่อเข้าถึงศูนย์ควบคุมเอกสาร</p>
+
+            <form id="login-form" class="mt-8 space-y-5" onsubmit="event.preventDefault(); handleLogin();">
+                <label class="block">
+                    <span id="label-email" class="mb-2 block text-sm font-semibold text-slate-700">อีเมล</span>
+                    <input id="login-email" required autocomplete="email" class="w-full rounded-lg border border-slate-200 bg-[#edf3ff] px-4 py-3 text-slate-800 outline-none focus:border-[#071b87] focus:ring-2 focus:ring-[#071b87]/20" placeholder="user@phuketinter.com" type="email" name="email" value="user@phuketinter.com">
+                </label>
+                <label class="block">
+                    <span id="label-password" class="mb-2 block text-sm font-semibold text-slate-700">รหัสผ่าน</span>
+                    <input id="login-password" required minlength="8" autocomplete="current-password" class="w-full rounded-lg border border-slate-200 bg-[#edf3ff] px-4 py-3 text-slate-800 outline-none focus:border-[#071b87] focus:ring-2 focus:ring-[#071b87]/20" placeholder="อย่างน้อย 8 ตัวอักษร" type="password" name="password" value="••••••••••••">
+                </label>
+                <button id="login-btn" type="submit" class="w-full rounded-lg bg-[#071b87] px-5 py-3 font-semibold text-white transition hover:bg-[#05145f] active:scale-[0.99]">
+                    เข้าสู่ระบบ
+                </button>
+            </form>
+            <div class="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+                <a id="forgot-link" class="font-semibold text-[#071b87] hover:underline" href="#">ลืมรหัสผ่าน?</a>
+                <a id="register-link" class="font-semibold text-[#071b87] hover:underline" href="#">สร้างบัญชีใหม่</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- 2. หน้า DDC ศูนย์ควบคุมเอกสาร + 4 แท็บ + แอดมิน -->
+    <!-- ======================================================= -->
+    <div id="ddc-page" class="hidden min-h-screen bg-[#f4f7fb]">
+        <!-- Top Bar -->
+        <header class="bg-[#071b87] text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4 shadow-md">
+            <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#071b87] font-bold text-sm">
+                    QA
+                </div>
+                <div>
+                    <h1 id="ddc-header-title" class="text-base font-bold leading-tight">DDC ศูนย์ควบคุมเอกสาร</h1>
+                    <p id="ddc-header-sub" class="text-xs text-blue-200 leading-none mt-0.5">Document Distribution Control</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <button id="admin-gear-btn" type="button" onclick="switchTab('admin')" title="ตั้งค่าแอดมิน (ล็อกไฟล์)" aria-label="ตั้งค่าแอดมิน (ล็อกไฟล์)"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/40 bg-white/10 text-white hover:bg-white/20 transition">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+
+                <button type="button" onclick="toggleLang()" class="lang-toggle-btn rounded-md border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 transition">
+                    TH | EN
+                </button>
+
+                <button id="logout-btn" onclick="showLogin()" class="rounded-md border border-white/30 px-3 py-1.5 text-xs font-semibold hover:bg-white/10 transition">
+                    ออกจากระบบ
+                </button>
+            </div>
+        </header>
+
+        <main class="mx-auto max-w-[1520px] p-6 space-y-6">
+            <!-- Tabs Navigation (4 แท็บหน้าต่าง) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-slate-200 bg-white rounded-xl p-1.5 shadow-sm gap-1.5">
+                <button id="tab-newsletter" onclick="switchTab('newsletter')" class="rounded-lg py-2.5 px-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+                    จดหมายข่าว
+                </button>
+                <button id="tab-odc" onclick="switchTab('odc')" class="rounded-lg bg-[#071b87] py-2.5 px-3 text-center text-sm font-semibold text-white shadow transition">
+                    เอกสารขาออก ODC
+                </button>
+                <button id="tab-idc" onclick="switchTab('idc')" class="rounded-lg py-2.5 px-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+                    เอกสารขาเข้า IDC
+                </button>
+                <button id="tab-dar" onclick="switchTab('dar')" class="rounded-lg py-2.5 px-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+                    ขอดำเนินการเรื่องเอกสาร DAR
+                </button>
+            </div>
+
+            <!-- View 1: จดหมายข่าว -->
+            <section id="view-newsletter" class="hidden space-y-6">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold tracking-widest text-[#071b87] uppercase">NEWSLETTER & ANNOUNCEMENTS</span>
+                            <h2 id="newsletter-heading" class="text-2xl font-bold text-[#071b87] mt-1">จดหมายข่าว</h2>
+                            <p id="newsletter-sub" class="text-sm text-slate-500 mt-1">ประกาศอัปเดตเอกสารควบคุม การตรวจติดตามคุณภาพ และข่าวสารภายใน</p>
+                        </div>
+                    </div>
+
+                    <div id="newsletter-featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                    <div class="border-t border-slate-200 pt-6 space-y-5">
+                        <div class="rounded-xl overflow-hidden border border-[#071b87]/20 shadow-sm">
+                            <div class="bg-[#071b87] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#071b87] font-bold text-xs">
+                                    DDC
+                                </div>
+                                <button type="button" onclick="openNewsletterEditor()" class="rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#071b87] hover:bg-[#eef3ff] transition">
+                                    + เพิ่มจดหมายข่าว
+                                </button>
+                            </div>
+
+                            <div class="bg-white p-5 space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                                    <div class="md:col-span-6">
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">ค้นหา</label>
+                                        <input id="nl-search" oninput="renderNewsletterSystem()" type="text" placeholder="ค้นหาจากรหัสจดหมายข่าว, หัวข้อข่าว..." class="w-full rounded-lg border border-slate-200 px-3.5 py-2 text-xs outline-none focus:border-[#071b87]">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่เริ่มต้น</label>
+                                        <input id="nl-date-from" onchange="renderNewsletterSystem()" type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#071b87]">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่สิ้นสุด</label>
+                                        <input id="nl-date-to" onchange="renderNewsletterSystem()" type="date" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs outline-none focus:border-[#071b87]">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <button type="button" onclick="renderNewsletterSystem()" class="w-full rounded-lg bg-[#071b87] px-4 py-2 text-xs font-bold text-white hover:bg-[#05145f] transition">
+                                            ค้นหา
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" data-nl-year="ALL" onclick="setNewsletterYear('ALL')" class="nl-year-btn rounded-md bg-[#071b87] px-3 py-1 text-xs font-bold text-white">ทั้งหมด</button>
+                                    <button type="button" data-nl-year="2026" onclick="setNewsletterYear('2026')" class="nl-year-btn rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">2569</button>
+                                    <button type="button" data-nl-year="2025" onclick="setNewsletterYear('2025')" class="nl-year-btn rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">2568</button>
+                                    <button type="button" data-nl-year="2024" onclick="setNewsletterYear('2024')" class="nl-year-btn rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">2567</button>
+                                </div>
+
+                                <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                    <table class="ddc-rounded-table w-full min-w-[860px] text-left text-xs">
+                                        <thead>
+                                            <tr class="bg-[#071b87] text-white font-semibold">
+                                                <th class="p-3 w-14 text-center">ที่</th>
+                                                <th class="p-3 w-48">รหัสจดหมายข่าว</th>
+                                                <th class="p-3">หัวข้อข่าว</th>
+                                                <th class="p-3 w-36 text-center">วันที่</th>
+                                                <th class="p-3 w-28 text-center">ดูจดหมายข่าว</th>
+                                                <th class="p-3 w-28 text-center">จัดการ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="nl-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View 2: เอกสารขาออก ODC -->
+            <section id="view-odc" class="space-y-6">
+                <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">OUTWARD DOCUMENT CONTROL CENTER (ODC)</span>
+                            <h2 id="search-heading" class="text-xl font-bold text-[#071b87] mt-0.5">เอกสารขาออก ODC</h2>
+                            <p id="search-sub" class="text-xs text-slate-500 mt-0.5">เลือกแผนก ช่วงเวลา และประเภทเอกสารที่ต้องการ</p>
+                        </div>
+                        <button id="csv-btn" onclick="exportCSV()" class="rounded-lg border border-[#071b87] px-4 py-2 text-xs font-semibold text-[#071b87] hover:bg-blue-50 transition">
+                            Extract CSV
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
+                        <div>
+                            <label id="label-dept" class="block text-xs font-semibold text-slate-600 mb-1.5">แผนก</label>
+                            <select id="dept-select" onchange="renderTable()" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"></select>
+                        </div>
+                        <div>
+                            <label id="label-date" class="block text-xs font-semibold text-slate-600 mb-1.5">วันที่</label>
+                            <input id="date-filter" type="date" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label id="label-type" class="block text-xs font-semibold text-slate-600 mb-1.5">ประเภทเอกสาร</label>
+                            <select id="type-select" onchange="renderTable()" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"></select>
+                        </div>
+                        <div>
+                            <label id="label-keyword" class="block text-xs font-semibold text-slate-600 mb-1.5">คำค้นหา</label>
+                            <input id="search-input" oninput="renderTable()" type="text" placeholder="เลขที่หรือชื่อเอกสาร" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-end gap-2.5">
+                        <button id="reset-btn" onclick="resetFilters()" class="rounded-lg border border-slate-200 px-5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                            ล้างตัวกรอง
+                        </button>
+                        <button id="search-btn" onclick="renderTable()" class="rounded-lg bg-[#071b87] px-5 py-2 text-xs font-semibold text-white hover:bg-[#05145f]">
+                            ค้นหาเอกสาร
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-5">
+                        <div>
+                            <h3 id="dept-title" class="text-base font-bold text-[#071b87]">ALL</h3>
+                            <p id="dept-code" class="text-xs text-slate-500">ทุกแผนก</p>
+                        </div>
+                        <span id="doc-count" class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">พบ 0 รายการ</span>
+                    </div>
+
+                    <div class="p-4 overflow-x-auto">
+                        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                            <table class="ddc-rounded-table w-full min-w-[1100px] table-fixed text-left text-xs">
+                                <colgroup>
+                                    <col class="w-[100px]">
+                                    <col class="w-[86px]">
+                                    <col class="w-[132px]">
+                                    <col>
+                                    <col class="w-[88px]">
+                                    <col class="w-[88px]">
+                                    <col class="w-[88px]">
+                                    <col class="w-[104px]">
+                                    <col class="w-[104px]">
+                                    <col class="w-[72px]">
+                                    <col class="w-[102px]">
+                                </colgroup>
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                        <th id="th-dept" class="p-3.5 text-center">แผนก</th>
+                                        <th id="th-type" class="p-3.5 text-center">ประเภท</th>
+                                        <th id="th-code" class="p-3.5">เลขที่เอกสาร</th>
+                                        <th id="th-name" class="p-3.5">ชื่อเอกสาร</th>
+                                        <th class="p-3.5 text-center border-l border-slate-200">PDF</th>
+                                        <th class="p-3.5 text-center border-l border-slate-200">WORD</th>
+                                        <th class="p-3.5 text-center border-l border-slate-200 border-r border-slate-200">EXCEL</th>
+                                        <th id="th-req" class="p-3.5 text-center">วันที่ร้องขอ</th>
+                                        <th id="th-eff" class="p-3.5 text-center">วันที่มีผล</th>
+                                        <th class="p-3.5 text-center">REV.</th>
+                                        <th class="p-3.5 text-center">CONTROL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="docs-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View 3: เอกสารขาเข้า IDC -->
+            <section id="view-idc" class="hidden space-y-6">
+                <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">INWARD DOCUMENT CONTROL CENTER (IDC)</span>
+                            <h2 id="idc-heading" class="text-xl font-bold text-[#071b87] mt-0.5">เอกสารขาเข้า IDC</h2>
+                            <p id="idc-sub" class="text-xs text-slate-500 mt-0.5">ทะเบียนเอกสารที่เผยแพร่แล้ว และรหัสขอจัดทำเพื่อใส่ในเอกสารก่อนการเผยแพร่ (ใช้รหัสเดียวกัน)</p>
+                        </div>
+                        <button id="idc-csv-btn" onclick="exportIdcCSV()" class="rounded-lg border border-[#071b87] px-4 py-2 text-xs font-semibold text-[#071b87] hover:bg-blue-50 transition">
+                            Extract CSV
+                        </button>
+                    </div>
+
+                    <!-- ตัวกรองค้นหาเอกสารขาเข้า -->
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">แผนก</label>
+                            <select id="idc-dept-select" onchange="onIdcFilterChange()" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">วันที่</label>
+                            <input id="idc-date-filter" onchange="onIdcFilterChange()" type="date" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ประเภทเอกสาร</label>
+                            <select id="idc-type-select" onchange="onIdcFilterChange()" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">คำค้นหา</label>
+                            <input id="idc-search-input" oninput="renderIdcTable()" type="text" placeholder="เลขที่หรือชื่อเอกสาร" class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-sm text-slate-700 outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2.5">
+                        <button type="button" onclick="resetIdcFilters()" class="rounded-lg border border-slate-200 px-5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                            ล้างตัวกรอง
+                        </button>
+                        <button type="button" onclick="renderIdcTable()" class="rounded-lg bg-[#071b87] px-5 py-2 text-xs font-semibold text-white hover:bg-[#05145f]">
+                            ค้นหาเอกสาร
+                        </button>
+                    </div>
+
+                    <!-- ขอเลขเอกสารขาเข้าเพื่อจัดทำและเผยแพร่ -->
+                    <form onsubmit="event.preventDefault(); submitIdcRequestRows();" class="rounded-xl border border-sky-200/80 bg-sky-50/40 p-4 sm:p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-xs font-bold text-[#071b87]">ขอเลขเอกสารขาเข้า เพื่อจัดทำและเผยแพร่</p>
+                        </div>
+
+                        <div id="idc-request-rows" class="space-y-2.5"></div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                            <button type="submit" class="rounded-lg bg-[#071b87] px-6 py-2 text-xs font-bold text-white hover:bg-[#05145f] transition">
+                                Submit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-6">
+                        <div>
+                            <h3 id="idc-dept-title" class="text-base font-bold text-[#071b87]">ทุกแผนก</h3>
+                            <p class="text-xs text-slate-500">รหัสเอกสารเดียวกันทั้งรหัสที่ขอจัดทำก่อนการเผยแพร่และเอกสารที่เผยแพร่แล้ว</p>
+                        </div>
+                        <span id="idc-count-badge" class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#071b87]">3 รายการ</span>
+                    </div>
+                    <div class="p-4 overflow-x-auto">
+                        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                            <table class="ddc-rounded-table w-full min-w-[1040px] table-fixed text-left text-xs">
+                                <colgroup>
+                                    <col class="w-[100px]">
+                                    <col class="w-[86px]">
+                                    <col class="w-[150px]">
+                                    <col>
+                                    <col class="w-[210px]">
+                                    <col class="w-[115px]">
+                                    <col class="w-[160px]">
+                                </colgroup>
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                        <th class="p-3.5 text-center">แผนก</th>
+                                        <th class="p-3.5 text-center">ประเภท</th>
+                                        <th class="p-3.5">เลขที่เอกสาร</th>
+                                        <th class="p-3.5">ชื่อเอกสาร</th>
+                                        <th class="p-3.5">ฝ่าย/หน่วยงานที่เกี่ยวข้อง</th>
+                                        <th class="p-3.5 text-center">วันที่รับ</th>
+                                        <th class="p-3.5 text-center">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="idc-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View 4: ขอดำเนินการเรื่องเอกสาร DAR -->
+            <section id="view-dar" class="hidden space-y-6">
+                <form onsubmit="event.preventDefault(); handleSubmitDAR();" class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-blue-700 uppercase">DOCUMENT CHANGE REQUEST</span>
+                        <h2 id="submit-heading" class="text-2xl font-bold text-[#071b87] mt-1">ขอดำเนินการเรื่องเอกสาร DAR</h2>
+                        <p id="submit-sub" class="text-sm text-slate-500 mt-1">เลือกแผนก วันที่ และประเภทเอกสาร ระบบจะสร้าง DAR Code ให้โดยอัตโนมัติ</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">DAR Code(s)</label>
+                            <input id="dar-code-input" type="text" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-[#071b87] outline-none">
+                        </div>
+                        <div>
+                            <label id="dar-dept-label" class="block text-xs font-semibold text-slate-700 mb-1.5">แผนก</label>
+                            <select id="dar-dept" onchange="updateDarCodePreview()" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none focus:border-[#071b87]"></select>
+                        </div>
+                        <div>
+                            <label id="dar-date-label" class="block text-xs font-semibold text-slate-700 mb-1.5">วันที่</label>
+                            <input id="dar-date" type="date" onchange="updateDarCodePreview()" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none focus:border-[#071b87]">
+                        </div>
+                        <div>
+                            <label id="dar-type-label" class="block text-xs font-semibold text-slate-700 mb-1.5">ประเภทเอกสาร</label>
+                            <select id="dar-type" onchange="updateDarCodePreview()" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none focus:border-[#071b87]">
+                                <option value="">เลือกประเภทเอกสาร</option>
+                                <option value="QM">QM</option>
+                                <option value="QP">QP</option>
+                                <option value="POL">POL</option>
+                                <option value="SOP">SOP</option>
+                                <option value="WI">WI</option>
+                                <option value="FM">FM</option>
+                                <option value="AOC">AOC</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label id="dar-file-label" class="block text-xs font-semibold text-slate-700 mb-2">ไฟล์ Word ที่ต้องการแก้ไข</label>
+                        <div class="rounded-xl border border-dashed border-sky-300 bg-sky-50/50 px-5 py-4">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <input id="dar-word-file" type="file" multiple accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" onchange="onDarFileSelected()">
+                                    <button type="button" onclick="document.getElementById('dar-word-file').click()" class="rounded-lg bg-[#071b87] px-4 py-2 text-xs font-semibold text-white hover:bg-[#05145f] transition">
+                                        เลือกไฟล์
+                                    </button>
+                                    <div>
+                                        <p id="dar-file-name" class="text-xs font-medium text-slate-700">ไม่ได้เลือกไฟล์ใด</p>
+                                        <p class="text-[11px] text-sky-700/80 mt-0.5">รองรับเฉพาะ Microsoft Word .doc หรือ .docx ขนาดไม่เกิน 20 MB</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2 rounded-lg border border-sky-200 bg-white px-3.5 py-2 shadow-sm">
+                                    <span class="text-[11px] font-semibold text-slate-500">จำนวนไฟล์ที่อัปโหลด</span>
+                                    <span id="dar-upload-count" class="inline-flex h-6 min-w-[28px] items-center justify-center rounded-full bg-[#071b87] px-2 text-xs font-bold text-white tabular-nums">0</span>
+                                </div>
+                            </div>
+
+                            <ul id="dar-upload-list" class="mt-3 space-y-1.5 text-xs"></ul>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="rounded-lg bg-[#071b87] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#05145f] transition">
+                            Submit เอกสาร
+                        </button>
+                    </div>
+                </form>
+
+                <!-- ประวัติการ Submit เอกสาร -->
+                <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                        <div>
+                            <h3 class="text-base font-bold text-[#0f172a]">ประวัติการ Submit เอกสาร</h3>
+                            <p class="text-xs text-slate-500">แสดงคำขอของบัญชีนี้ เรียงจากรายการล่าสุด</p>
+                        </div>
+                        <span id="dar-history-count" class="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#071b87]">1 รายการ</span>
+                    </div>
+                    <div class="p-4 overflow-x-auto">
+                        <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+                            <table class="ddc-rounded-table w-full min-w-[980px] text-left text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+                                        <th class="px-5 py-3.5">DAR CODE</th>
+                                        <th class="px-5 py-3.5">แผนก</th>
+                                        <th class="px-5 py-3.5">IDC Code</th>
+                                        <th class="px-5 py-3.5">ประเภท</th>
+                                        <th class="px-5 py-3.5">เอกสาร</th>
+                                        <th class="px-5 py-3.5">วันที่</th>
+                                        <th class="px-5 py-3.5">ไฟล์</th>
+                                        <th class="px-5 py-3.5">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dar-history-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View 5: Admin Lock Settings -->
+            <section id="view-admin" class="hidden space-y-4">
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <span class="text-xs font-bold tracking-wider text-amber-600 uppercase">ADMIN ACCESS CONTROL</span>
+                            <h2 id="admin-heading" class="text-xl font-bold text-[#071b87] mt-0.5">ตั้งค่าการล็อกไฟล์เอกสารและระดับ CONTROL</h2>
+                            <p id="admin-sub" class="text-xs text-slate-500 mt-0.5">เลือกเฉพาะไฟล์ที่ต้องการล็อกด้วยรหัส/PIN เฉพาะบุคคล และกำหนดระดับความสำคัญ</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="switchTab('odc')" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                                กลับหน้า ODC
+                            </button>
+                            <button type="button" onclick="resetAdminLocks()" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                รีเซ็ตค่าเริ่มต้น
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 overflow-x-auto bg-white">
+                        <table class="ddc-rounded-table w-full min-w-[960px] text-left text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                    <th class="p-3">เลขที่เอกสาร</th>
+                                    <th class="p-3">ชื่อเอกสาร</th>
+                                    <th class="p-3 text-center">ล็อก PDF</th>
+                                    <th class="p-3 text-center">ล็อก WORD</th>
+                                    <th class="p-3 text-center">ล็อก EXCEL</th>
+                                    <th class="p-3 text-center">CONTROL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: รีวิวกล่องข้อความ / จดหมายข่าว -->
+    <div id="nl-preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+        <div class="w-full max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <span class="inline-block rounded bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#071b87]">NEWSLETTER BOX REVIEW</span>
+                    <h3 class="mt-1.5 text-lg font-bold text-[#071b87]">เนื้อหาจดหมายข่าว</h3>
+                    <p class="text-xs text-slate-500">แสดงข้อความ รูปภาพ และไฟล์ PDF แนบของจดหมายข่าว</p>
+                </div>
+                <button type="button" onclick="closeNewsletterPreviewModal()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+            </div>
+            <div id="nl-preview-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+            <div id="nl-preview-detail" class="rounded-xl border border-slate-200 bg-[#f8faff] p-5 space-y-3"></div>
+            <div class="flex justify-end">
+                <button type="button" onclick="closeNewsletterPreviewModal()" class="rounded-lg bg-[#071b87] px-5 py-2 text-xs font-semibold text-white hover:bg-[#05145f]">ปิดหน้าต่างรีวิว</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: เพิ่ม / แก้ไขจดหมายข่าว -->
+    <div id="nl-editor-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+        <div class="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="nl-editor-title" class="text-base font-bold text-[#071b87]">เพิ่มจดหมายข่าว</h3>
+                <button type="button" onclick="closeNewsletterEditor()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100">✕</button>
+            </div>
+            <form onsubmit="event.preventDefault(); saveNewsletterItem();" class="space-y-3.5 text-xs">
+                <input id="nl-edit-id" type="hidden">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">รหัสจดหมายข่าว</label>
+                    <input id="nl-edit-name" type="text" required placeholder="เช่น ฉบับที่ 1 / 2569" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 outline-none focus:border-[#071b87]">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block font-semibold text-slate-700 mb-1">หัวข้อข่าว</label>
+                        <input id="nl-edit-topic" type="text" required placeholder="หัวข้อประกาศหรือข่าวสาร" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 outline-none focus:border-[#071b87]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">วันที่</label>
+                        <input id="nl-edit-date" type="date" required onchange="syncNewsletterCodeYear()" class="w-full rounded-xl border border-slate-200 px-3.5 py-2 outline-none focus:border-[#071b87]">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <label class="font-semibold text-slate-700">รายละเอียดจดหมายข่าว</label>
+                        <div class="flex items-center gap-2">
+                            <input id="nl-attach-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.txt" class="hidden" onchange="onNewsletterFilesSelected()">
+                            <button type="button" onclick="document.getElementById('nl-attach-input').click()" class="inline-flex items-center gap-1 rounded-lg border border-[#071b87]/30 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#071b87] hover:bg-blue-100 transition">
+                                <span>📎</span><span>แนบไฟล์</span>
+                            </button>
+                            <button type="button" id="nl-ai-btn" onclick="runAutoAISummary()" class="inline-flex items-center gap-1 rounded-lg bg-[#071b87] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#05145f] transition">
+                                <span>✨</span><span>AI สรุปอัตโนมัติ</span>
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="nl-edit-body" rows="4" required placeholder="รายละเอียดประกาศ..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2 outline-none focus:border-[#071b87]"></textarea>
+                    <div id="nl-attachments-preview" class="mt-2 flex flex-wrap gap-2"></div>
+                    <p id="nl-ai-status" class="hidden mt-2 text-[11px] font-medium text-[#071b87]"></p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeNewsletterEditor()" class="rounded-lg border border-slate-200 px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+                    <button type="submit" class="rounded-lg bg-[#071b87] px-5 py-2 font-bold text-white hover:bg-[#05145f]">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: ล็อกอินเข้ารหัสเฉพาะบุคคล -->
+    <div id="doc-auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+        <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">PERSONAL ACCESS AUTH</span>
+                    <h3 id="modal-title" class="mt-2 text-lg font-bold text-[#071b87]">ยืนยันตัวตนเพื่อเปิดเอกสาร</h3>
+                    <p id="modal-doc-info" class="mt-1 text-xs text-slate-500"></p>
+                </div>
+                <button type="button" onclick="closeDocModal()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+            </div>
+            <form id="doc-auth-form" onsubmit="event.preventDefault(); verifyDocAccess();" class="mt-5 space-y-4">
+                <div>
+                    <label id="modal-email-label" class="block text-xs font-semibold text-slate-700 mb-1">อีเมลผู้ขอสิทธิ์</label>
+                    <input id="modal-email" type="email" required class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-[#071b87]">
+                </div>
+                <div>
+                    <label id="modal-pin-label" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่าน / PIN เข้ารหัสเฉพาะบุคคล</label>
+                    <input id="modal-pin" type="password" required minlength="4" placeholder="1234" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-[#071b87]">
+                </div>
+                <p id="modal-error" class="hidden text-xs font-semibold text-red-600"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button id="modal-cancel" type="button" onclick="closeDocModal()" class="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
+                    <button id="modal-submit" type="submit" class="rounded-lg bg-[#071b87] px-4 py-2 text-xs font-semibold text-white hover:bg-[#05145f]">ยืนยันและเปิดไฟล์</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'th';
+        let currentUserEmail = 'user@phuketinter.com';
+        let pendingDocAuth = null;
+        let selectedDarFiles = [];
+        let selectedNewsletterYear = 'ALL';
+        let activePreviewIndex = 0;
+        let draftAttachments = [];
+        let draftAISummary = '';
+        let idcRequestRows = [{ dept: 'QA', type: 'QP', title: '', receivedDate: '2026-12-30' }];
+        const unlockedTokens = new Set();
+        const EMPTY_FILE_LABEL = 'N/A';
+        const STORAGE_KEY = 'pic_ddc_lock_settings_v1';
+        const GEMINI_KEY_STORAGE = 'pic_ddc_gemini_api_key';
+
+        // ลิงก์ Google Drive สำหรับอัปโหลด DAR และดึงข้อมูลเข้าแต่ละแผนก/ประเภทเอกสาร
+        const DRIVE_DAR_UPLOAD_FOLDER_URL = 'https://drive.google.com/drive/folders/1zlzgroYJa7crHH6LsPkmroR5cd-yB35e?usp=drive_link';
+        const DRIVE_ODC_DEPT_FOLDER_URL = 'https://drive.google.com/drive/folders/1LkZDa4TN0xtwW11122_U0FBn0eTbTcpk?usp=drive_link';
+
+        const EYE_ICON_SVG = `<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+        const newsletters = [
+            { id: 1, name: 'ฉบับที่ 3 / 2569', topic: 'อัปเดตระบบควบคุมเอกสาร DDC Rev.00', dateIso: '2026-12-28', dateLabel: '28/12/2026', badgeClass: 'bg-blue-100 text-[#071b87]', summary: 'ปรับปรุงโครงสร้างตารางเอกสารขาออก ODC และเพิ่มการตั้งค่าล็อกไฟล์เฉพาะรายการผ่านเมนูแอดมิน', body: 'แจ้งทุกแผนกทราบว่าศูนย์ควบคุมเอกสาร DDC ได้ปรับปรุงโครงสร้างตาราง ODC/IDC และเพิ่มระบบรีวิวกล่องข้อความจดหมายข่าวเรียบร้อยแล้ว', attachments: [] },
+            { id: 2, name: 'ฉบับที่ 2 / 2569', topic: 'แนวทางการยื่นคำขอแก้ไขเอกสาร DAR', dateIso: '2026-12-20', dateLabel: '20/12/2026', badgeClass: 'bg-blue-100 text-[#071b87]', summary: 'ทุกแผนกสามารถยื่นไฟล์ Word (.doc / .docx) พร้อมระบบสร้างรหัส DAR อัตโนมัติได้ในแท็บที่ 4', body: 'กรุณาแนบไฟล์ต้นฉบับ Microsoft Word (.doc หรือ .docx) ขนาดไม่เกิน 20 MB ทุกครั้งที่ยื่นคำขอแก้ไขเอกสาร DAR', attachments: [] },
+            { id: 3, name: 'ฉบับที่ 1 / 2569', topic: 'การลงทะเบียนเอกสารขาเข้า IDC', dateIso: '2026-12-15', dateLabel: '15/12/2026', badgeClass: 'bg-blue-100 text-[#071b87]', summary: 'ทะเบียนเอกสารสำหรับนำไปใช้ในองค์กรและฝ่ายหรือหน่วยงานที่เกี่ยวข้อง พร้อมรันเลขต่อจาก ODC', body: 'เอกสารภายนอกที่หน่วยงานได้รับจากหน่วยกำกับดูแลหรือคู่ค้า ให้ลงทะเบียนในแท็บเอกสารขาเข้า IDC', attachments: [] }
+        ];
+
+        const I18N = {
+            th: {
+                loginTitle: 'เข้าสู่ระบบ DDC', loginSub: 'กรอกอีเมลและรหัสผ่านเพื่อเข้าถึงศูนย์ควบคุมเอกสาร',
+                email: 'อีเมล', password: 'รหัสผ่าน', loginBtn: 'เข้าสู่ระบบ',
+                forgot: 'ลืมรหัสผ่าน?', register: 'สร้างบัญชีใหม่',
+                headerTitle: 'DDC ศูนย์ควบคุมเอกสาร', headerSub: 'Document Distribution Control',
+                logout: 'ออกจากระบบ',
+                tabNewsletter: 'จดหมายข่าว', tabOdc: 'เอกสารขาออก ODC', tabIdc: 'เอกสารขาเข้า IDC', tabDar: 'ขอดำเนินการเรื่องเอกสาร DAR',
+                newsletterHeading: 'จดหมายข่าว', newsletterSub: 'ประกาศอัปเดตเอกสารควบคุม การตรวจติดตามคุณภาพ และข่าวสารภายใน',
+                idcHeading: 'เอกสารขาเข้า IDC', idcSub: 'ทะเบียนเอกสารที่เผยแพร่แล้ว และรหัสขอจัดทำเพื่อใส่ในเอกสารก่อนการเผยแพร่ (ใช้รหัสเดียวกัน)',
+                searchHeading: 'เอกสารขาออก ODC', searchSub: 'เลือกแผนก ช่วงเวลา และประเภทเอกสารที่ต้องการ',
+                dept: 'แผนก', date: 'วันที่', type: 'ประเภทเอกสาร', keyword: 'คำค้นหา',
+                keywordPlaceholder: 'เลขที่หรือชื่อเอกสาร', reset: 'ล้างตัวกรอง', search: 'ค้นหาเอกสาร',
+                allDeptsLabel: 'ทุกแผนก', allDeptsSub: 'แสดงเอกสารทุกแผนก', deptCodePrefix: 'รหัสแผนก',
+                foundPrefix: 'พบ', foundSuffix: 'รายการ', noDocs: 'ไม่พบเอกสารตามเงื่อนไขที่เลือก',
+                thDept: 'แผนก', thType: 'ประเภท', thCode: 'เลขที่เอกสาร', thName: 'ชื่อเอกสาร',
+                thReq: 'วันที่ร้องขอ', thEff: 'วันที่มีผล',
+                submitHeading: 'ขอดำเนินการเรื่องเอกสาร DAR', submitSub: 'เลือกแผนก วันที่ และประเภทเอกสาร ระบบจะสร้าง DAR Code ให้โดยอัตโนมัติ',
+                adminHeading: 'ตั้งค่าการล็อกไฟล์เอกสารและระดับ CONTROL', adminSub: 'เลือกเฉพาะไฟล์ที่ต้องการล็อกด้วยรหัส/PIN เฉพาะบุคคล และกำหนดระดับความสำคัญ',
+                modalTitle: 'ยืนยันตัวตนเพื่อเปิดเอกสาร', modalEmailLabel: 'อีเมลผู้ขอสิทธิ์',
+                modalPinLabel: 'รหัสผ่าน / PIN เข้ารหัสเฉพาะบุคคล', modalCancel: 'ยกเลิก', modalSubmit: 'ยืนยันและเปิดไฟล์',
+                modalErrAuth: 'อีเมลหรือรหัสผ่าน/PIN ไม่ถูกต้อง หรือไม่มีสิทธิ์เข้าถึงเอกสารนี้'
+            },
+            en: {
+                loginTitle: 'DDC Sign In', loginSub: 'Enter your email and password to access the Document Control Center',
+                email: 'Email', password: 'Password', loginBtn: 'Sign In',
+                forgot: 'Forgot password?', register: 'Create account',
+                headerTitle: 'DDC Document Control Center', headerSub: 'Document Distribution Control',
+                logout: 'Sign Out',
+                tabNewsletter: 'Newsletter', tabOdc: 'Outward Documents ODC', tabIdc: 'Inward Documents IDC', tabDar: 'DAR Request',
+                newsletterHeading: 'Newsletter', newsletterSub: 'Controlled document updates, audit notices, and internal announcements',
+                idcHeading: 'Inward Documents IDC', idcSub: 'Published register and pre-publication request codes share the same IDC code',
+                searchHeading: 'Outward Documents ODC', searchSub: 'Select department, date range, and document type',
+                dept: 'Department', date: 'Date', type: 'Document Type', keyword: 'Keyword',
+                keywordPlaceholder: 'Document code or title', reset: 'Reset Filters', search: 'Search',
+                allDeptsLabel: 'All Departments', allDeptsSub: 'Showing documents across all departments', deptCodePrefix: 'Dept Code',
+                foundPrefix: 'Found', foundSuffix: 'items', noDocs: 'No documents match the selected filters',
+                thDept: 'Dept', thType: 'Type', thCode: 'Doc No.', thName: 'Document Title',
+                thReq: 'Request Date', thEff: 'Effective Date',
+                submitHeading: 'Document Action Request (DAR)', submitSub: 'Select department, date, and document type to auto-generate DAR Code',
+                adminHeading: 'Admin Document Lock & CONTROL Settings', adminSub: 'Toggle personal PIN locks per file format and assign document criticality',
+                modalTitle: 'Personal Authentication Required', modalEmailLabel: 'Requester Email',
+                modalPinLabel: 'Personal Password / Encrypted PIN', modalCancel: 'Cancel', modalSubmit: 'Verify & Open File',
+                modalErrAuth: 'Invalid email/PIN or you are not authorized for this document.'
+            }
+        };
+
+        const DEPT_META = {
+            ALL:  { th: 'ทุกแผนก', en: 'All Departments' },
+            QA:   { th: 'แผนกบริหารการประกันคุณภาพ', en: 'Quality Assurance Management' },
+            MGMT: { th: 'แผนกบริหารและกลยุทธ์', en: 'Management & Strategy' },
+            HR:   { th: 'แผนกทรัพยากรบุคคล', en: 'Human Resources' },
+            MD:   { th: 'แผนกแพทย์', en: 'Medical Doctor Department' },
+            NS:   { th: 'แผนกพยาบาลและผู้ช่วยพยาบาล', en: 'Nursing Department' },
+            FO:   { th: 'แผนกต้อนรับส่วนหน้า', en: 'Front Desk Operations' },
+            HIM:  { th: 'แผนกเวชระเบียน', en: 'Health Information Management' },
+            CASH: { th: 'แผนกแคชเชียร์', en: 'Cashier / Patient Accounts' },
+            AC:   { th: 'แผนกบัญชี', en: 'Accounting' },
+            INS:  { th: 'แผนกประกัน', en: 'Insurance Operations' },
+            MKT:  { th: 'แผนกขายและการตลาด', en: 'Sales, PR, Marketing & CRM' },
+            MMS:  { th: 'แผนกยาและเวชภัณฑ์', en: 'Medication & Medical Supplies' },
+            LAB:  { th: 'แผนกห้องปฏิบัติการ', en: 'Laboratory' },
+            RAD:  { th: 'แผนกรังสีวิทยา', en: 'Radiology Department' },
+            HK:   { th: 'แผนกทำความสะอาด', en: 'Housekeeping' },
+            TR:   { th: 'แผนกยานพาหนะ', en: 'Transportation' },
+            MNT:  { th: 'แผนกช่าง', en: 'Maintenance' }
+        };
+
+        const DOC_TYPES = {
+            ALL:            { abbr: 'ALL', th: 'ทั้งหมด', en: 'All Types', badge: '' },
+            QM:             { abbr: 'QM',  th: 'QM คู่มือคุณภาพ', en: 'QM Quality Manual', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+            QP:             { abbr: 'QP',  th: 'QP ระเบียบปฏิบัติงาน', en: 'QP Quality Procedure', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+            'Quality Policy': { abbr: 'POL', th: 'POL นโยบายคุณภาพ', en: 'POL Quality Policy', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+            SOP:            { abbr: 'SOP', th: 'SOP ขั้นตอนการปฏิบัติงาน', en: 'SOP Standard Operating Procedure', badge: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+            WI:             { abbr: 'WI',  th: 'WI วิธีปฏิบัติงาน', en: 'WI Work Instruction', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+            FM:             { abbr: 'FM',  th: 'FM แบบฟอร์ม', en: 'FM Form', badge: 'bg-blue-50 text-blue-700 border-blue-200' },
+            AOC:            { abbr: 'AOC', th: 'AOC การแต่งตั้งคณะกรรมการ', en: 'AOC Appointment of Committee', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+        };
+
+        const CONTROL_STYLE = {
+            CD: 'bg-red-100 text-red-700 border-red-200',
+            UD: 'bg-amber-100 text-amber-800 border-amber-200',
+            OD: 'bg-lime-100 text-emerald-800 border-lime-200',
+            ED: 'bg-sky-100 text-sky-800 border-sky-200'
+        };
+
+        const DOCS = [
+            { dept: 'QA', type: 'Quality Policy', code: 'POL-QA-00', nameTh: 'นโยบายคุณภาพ', nameEn: 'Quality Policy', pdf: true, word: false, excel: false, reqDate: '24/6/2026', effDate: '25/6/2026', rev: '00', control: 'CD', lock: { PDF: true, WORD: false, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'QA', type: 'QM', code: 'QM-QA-01', nameTh: 'คู่มือคุณภาพ', nameEn: 'Quality Manual', pdf: true, word: false, excel: false, reqDate: '24/6/2026', effDate: '25/6/2026', rev: '00', control: 'CD', lock: { PDF: true, WORD: false, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'QA', type: 'QP', code: 'QP-QA-02', nameTh: 'ระเบียบปฏิบัติงานการควบคุมเอกสาร', nameEn: 'Document Control Procedure', pdf: true, word: true, excel: false, reqDate: '24/6/2026', effDate: '25/6/2026', rev: '00', control: 'UD', lock: { PDF: false, WORD: true, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'QA', type: 'SOP', code: 'SOP-QA-01', nameTh: 'ขั้นตอนการตรวจติดตามคุณภาพภายใน', nameEn: 'Internal Audit SOP', pdf: true, word: true, excel: false, reqDate: '24/6/2026', effDate: '25/6/2026', rev: '00', control: 'OD', lock: { PDF: false, WORD: false, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'QA', type: 'WI', code: 'WI-QA-01', nameTh: 'วิธีปฏิบัติการบันทึกข้อมูลในระบบ DDC', nameEn: 'DDC Data Entry Work Instruction', pdf: true, word: false, excel: false, reqDate: '25/6/2026', effDate: '25/6/2026', rev: '00', control: 'ED', lock: { PDF: false, WORD: false, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'QA', type: 'FM', code: 'FM-QA-01', nameTh: 'แบบฟอร์ม-PAR', nameEn: 'Preventive Action Request Form', pdf: true, word: true, excel: true, reqDate: '24/6/2026', effDate: '25/6/2026', rev: '00', control: 'UD', lock: { PDF: false, WORD: false, EXCEL: true }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'QA', type: 'AOC', code: 'AOC-QA-01', nameTh: 'คำสั่งแต่งตั้งคณะกรรมการบริหารคุณภาพ', nameEn: 'Quality Committee Appointment', pdf: true, word: false, excel: false, reqDate: '25/6/2026', effDate: '25/6/2026', rev: '00', control: 'CD', lock: { PDF: true, WORD: false, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'quality@phuketinter.com'], pinHint: '1234' },
+            { dept: 'HR', type: 'QP', code: 'QP-HR-01', nameTh: 'ระเบียบปฏิบัติงานการสรรหาและคัดเลือก', nameEn: 'Recruitment Procedure', pdf: true, word: true, excel: false, reqDate: '20/6/2026', effDate: '22/6/2026', rev: '01', control: 'OD', lock: { PDF: false, WORD: true, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'hr@phuketinter.com'], pinHint: '1234' },
+            { dept: 'MD', type: 'SOP', code: 'SOP-MD-01', nameTh: 'ขั้นตอนการตรวจวินิจฉัยและบันทึกเวชระเบียน', nameEn: 'Clinical Assessment & Charting SOP', pdf: true, word: false, excel: false, reqDate: '18/6/2026', effDate: '21/6/2026', rev: '02', control: 'CD', lock: { PDF: true, WORD: false, EXCEL: false }, allowedEmails: ['user@phuketinter.com', 'md@phuketinter.com'], pinHint: '1234' },
+            { dept: 'AC', type: 'FM', code: 'FM-AC-01', nameTh: 'แบบฟอร์มใบสำคัญจ่าย', nameEn: 'Payment Voucher Form', pdf: true, word: false, excel: true, reqDate: '15/6/2026', effDate: '16/6/2026', rev: '00', control: 'ED', lock: { PDF: false, WORD: false, EXCEL: true }, allowedEmails: ['user@phuketinter.com', 'ac@phuketinter.com'], pinHint: '1234' }
+        ];
+
+        const DEFAULT_LOCKS = JSON.parse(JSON.stringify(DOCS.map(d => ({ code: d.code, lock: d.lock, control: d.control }))));
+
+        const idcDocs = [
+            { dept: 'QA', type: 'QM', idcCode: 'QM-QA-02-01', title: 'มาตรฐานความปลอดภัยทางห้องปฏิบัติการฉบับปรับปรุง', sender: 'กรมวิทยาศาสตร์การแพทย์ ฝ่าย QA', date: '12/12/2026', status: 'เผยแพร่แล้ว' },
+            { dept: 'HR', type: 'QP', idcCode: 'QP-HR-02-01', title: 'ประกาศหลักเกณฑ์การคุ้มครองข้อมูลส่วนบุคคล', sender: 'สำนักงานคณะกรรมการคุ้มครองข้อมูล ฝ่าย HR', date: '18/12/2026', status: 'เผยแพร่แล้ว' },
+            { dept: 'AC', type: 'FM', idcCode: 'FM-AC-02-01', title: 'แจ้งปรับอัตราค่าธรรมเนียมการตรวจสอบบัญชี', sender: 'สำนักงานตรวจสอบภายใน ฝ่ายบัญชี', date: '26/12/2026', status: 'ขอจัดทำ' }
+        ];
+
+        const darHistory = [
+            {
+                darCode: 'DAR-MGMT-1226-01',
+                dept: 'MGMT',
+                idcCode: 'QP-MGMT-01-01',
+                type: 'QP',
+                docTitle: 'ระเบียบปฏิบัติงานบริหารกลยุทธ์',
+                date: '01/12/2026',
+                files: ['ไม่มีไฟล์ (รายการเดิม)'],
+                status: 'รอดำเนินการ'
+            }
+        ];
+
+        function escapeHtml(text) {
+            return String(text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function normalizeDocTypeAbbr(typeVal) {
+            if (typeVal === 'Quality Policy') return 'POL';
+            return DOC_TYPES[typeVal]?.abbr || String(typeVal || 'DOC').toUpperCase();
+        }
+
+        function formatMonthYear2Digit(dateVal) {
+            const parts = String(dateVal || '2026-12-30').split('-');
+            const mm = parts[1] || '12';
+            const yy = String(parts[0] || '2026').slice(-2);
+            return `${mm}${yy}`;
+        }
+
+        function getNextDarCode(dept, dateVal) {
+            const effectiveDept = dept === 'ALL' ? 'QA' : (dept || 'QA');
+            const mmyy = formatMonthYear2Digit(dateVal);
+            const prefix = `DAR-${effectiveDept}-${mmyy}-`;
+            let maxSeq = 0;
+            darHistory.forEach(item => {
+                if (String(item.darCode || '').startsWith(prefix)) {
+                    const m = String(item.darCode).match(/(\d+)$/);
+                    if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+                }
+            });
+            return `${prefix}${String(maxSeq + 1).padStart(2, '0')}`;
+        }
+
+        // รหัส IDC ใช้รหัสเดียวกันทั้งฝั่งขอจัดทำก่อนเผยแพร่และเผยแพร่แล้ว
+        function getLinkedIdcCode(typeVal, dept, extraCodes = []) {
+            const typeAbbr = normalizeDocTypeAbbr(typeVal || 'QP');
+            const effectiveDept = dept === 'ALL' ? 'QA' : (dept || 'QA');
+
+            let maxOdcNum = 0;
+            DOCS.forEach(d => {
+                const dAbbr = normalizeDocTypeAbbr(d.type);
+                if (d.dept === effectiveDept && dAbbr === typeAbbr) {
+                    const m = String(d.code || '').match(/(\d+)$/);
+                    if (m) maxOdcNum = Math.max(maxOdcNum, parseInt(m[1], 10));
+                }
+            });
+
+            const prefix = `${typeAbbr}-${effectiveDept}-`;
+            let maxIdcNum = maxOdcNum;
+            const pool = [...idcDocs.map(x => x.idcCode), ...extraCodes];
+            pool.forEach(code => {
+                if (String(code || '').startsWith(prefix)) {
+                    const parts = String(code).split('-');
+                    const docNo = parseInt(parts[2], 10);
+                    if (!Number.isNaN(docNo)) maxIdcNum = Math.max(maxIdcNum, docNo);
+                }
+            });
+
+            const nextDocNo = String(maxIdcNum + 1).padStart(2, '0');
+            return `${typeAbbr}-${effectiveDept}-${nextDocNo}-01`;
+        }
+
+        // นำรหัสเอกสารจาก IDC เข้าสู่ ODC เฉพาะเมื่อเปลี่ยนสถานะเป็นเผยแพร่แล้ว / ขอดำเนินการ
+        function syncIdcToOdc(idcItem) {
+            if (!idcItem || idcItem.status !== 'เผยแพร่แล้ว') return;
+            const exists = DOCS.some(d => d.code === idcItem.idcCode);
+            if (exists) return;
+            DOCS.unshift({
+                dept: idcItem.dept,
+                type: idcItem.type,
+                code: idcItem.idcCode,
+                nameTh: idcItem.title,
+                nameEn: idcItem.title,
+                pdf: true,
+                word: true,
+                excel: false,
+                reqDate: idcItem.date,
+                effDate: idcItem.date,
+                rev: '00',
+                control: 'OD',
+                lock: { PDF: false, WORD: false, EXCEL: false },
+                allowedEmails: [currentUserEmail, 'quality@phuketinter.com'],
+                pinHint: '1234',
+                driveUrl: DRIVE_ODC_DEPT_FOLDER_URL
+            });
+            renderTable();
+        }
+
+        function updateIdcStatus(idcCode, newStatus) {
+            const item = idcDocs.find(x => x.idcCode === idcCode);
+            if (!item) return;
+            item.status = newStatus;
+
+            if (newStatus === 'ขอดำเนินการ') {
+                const existingDar = darHistory.find(d => d.idcCode === idcCode);
+                if (!existingDar) {
+                    const darCode = getNextDarCode(item.dept, '2026-12-30');
+                    darHistory.unshift({
+                        darCode,
+                        dept: item.dept,
+                        idcCode: item.idcCode,
+                        type: item.type,
+                        docTitle: item.title,
+                        date: item.date,
+                        files: ['รออัปโหลดเข้าโฟลเดอร์ DAR'],
+                        status: 'รอดำเนินการ'
+                    });
+                } else {
+                    existingDar.status = 'รอดำเนินการ';
+                }
+                renderDarHistory();
+            } else if (newStatus === 'เผยแพร่แล้ว') {
+                const existingDar = darHistory.find(d => d.idcCode === idcCode);
+                if (existingDar) existingDar.status = 'เผยแพร่แล้ว';
+                syncIdcToOdc(item);
+                renderDarHistory();
+            }
+
+            renderIdcTable();
+        }
+
+        function renderIdcRequestRows() {
+            const container = document.getElementById('idc-request-rows');
+            if (!container) return;
+
+            const deptEntries = Object.entries(DEPT_META).filter(([k]) => k !== 'ALL');
+            const typeEntries = Object.entries(DOC_TYPES).filter(([k]) => k !== 'ALL');
+            const assignedCodes = [];
+
+            container.innerHTML = idcRequestRows.map((row, idx) => {
+                const deptVal = row.dept || 'QA';
+                const typeVal = row.type || 'QP';
+                const dateVal = row.receivedDate || document.getElementById('idc-date-filter')?.value || '2026-12-30';
+                const code = getLinkedIdcCode(typeVal, deptVal, assignedCodes);
+                assignedCodes.push(code);
+
+                const deptOpts = deptEntries.map(([k]) =>
+                    `<option value="${k}" ${deptVal === k ? 'selected' : ''}>${k}</option>`
+                ).join('');
+
+                const typeOpts = typeEntries.map(([k, v]) =>
+                    `<option value="${k}" ${typeVal === k ? 'selected' : ''}>${v.abbr}</option>`
+                ).join('');
+
+                return `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+                        <div class="lg:col-span-1">
+                            ${idx === 0 ? '<label class="block text-xs font-semibold text-slate-600 mb-1">แผนก</label>' : ''}
+                            <select onchange="updateIdcRequestField(${idx}, 'dept', this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-[#071b87]">
+                                ${deptOpts}
+                            </select>
+                        </div>
+                        <div class="lg:col-span-1">
+                            ${idx === 0 ? '<label class="block text-xs font-semibold text-slate-600 mb-1">ประเภท</label>' : ''}
+                            <select onchange="updateIdcRequestField(${idx}, 'type', this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-[#071b87]">
+                                ${typeOpts}
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2">
+                            ${idx === 0 ? '<label class="block text-xs font-semibold text-slate-600 mb-1">รหัสเอกสาร</label>' : ''}
+                            <input type="text" readonly value="${escapeHtml(code)}" class="w-full rounded-xl border border-slate-200 bg-sky-50/90 px-3 py-2.5 text-xs font-bold text-[#071b87] outline-none">
+                        </div>
+                        <div class="lg:col-span-5">
+                            ${idx === 0 ? '<label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อเอกสาร</label>' : ''}
+                            <input type="text" value="${escapeHtml(row.title || '')}" oninput="updateIdcRequestField(${idx}, 'title', this.value)" placeholder="ระบุชื่อเอกสารขาเข้าเพื่อจัดทำและเผยแพร่" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-700 outline-none focus:border-[#071b87]">
+                        </div>
+                        <div class="lg:col-span-2">
+                            ${idx === 0 ? '<label class="block text-xs font-semibold text-slate-600 mb-1">วันที่รับ</label>' : ''}
+                            <input type="date" value="${escapeHtml(dateVal)}" onchange="updateIdcRequestField(${idx}, 'receivedDate', this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-[#071b87]">
+                        </div>
+                        <div class="lg:col-span-1 flex items-center gap-1.5">
+                            ${idcRequestRows.length > 1 ? `<button type="button" onclick="removeIdcRequestRow(${idx})" title="ลบแถว" class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-red-200 bg-white text-base font-bold text-red-600 hover:bg-red-50 transition">−</button>` : ''}
+                            ${idx === idcRequestRows.length - 1 ? `<button type="button" onclick="addIdcRequestRow()" title="เพิ่มรายการขอเลขเอกสารขาเข้า" class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl bg-[#071b87] text-lg font-bold text-white hover:bg-[#05145f] transition">+</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addIdcRequestRow() {
+            const dept = document.getElementById('idc-dept-select')?.value;
+            const type = document.getElementById('idc-type-select')?.value;
+            const date = document.getElementById('idc-date-filter')?.value || '2026-12-30';
+            idcRequestRows.push({
+                dept: dept && dept !== 'ALL' ? dept : 'QA',
+                type: type && type !== 'ALL' ? type : 'QP',
+                title: '',
+                receivedDate: date
+            });
+            renderIdcRequestRows();
+        }
+
+        function removeIdcRequestRow(idx) {
+            if (idcRequestRows.length <= 1) return;
+            idcRequestRows.splice(idx, 1);
+            renderIdcRequestRows();
+        }
+
+        function updateIdcRequestField(idx, field, value) {
+            if (!idcRequestRows[idx]) return;
+            idcRequestRows[idx][field] = value;
+            if (field === 'dept' || field === 'type') {
+                renderIdcRequestRows();
+            }
+        }
+
+        function submitIdcRequestRows() {
+            const validRows = idcRequestRows.filter(r => String(r.title || '').trim());
+            if (!validRows.length) {
+                alert('กรุณากรอกชื่อเอกสารอย่างน้อย 1 รายการก่อนกด Submit');
+                return;
+            }
+
+            const assignedCodes = [];
+            validRows.forEach(row => {
+                const dept = row.dept || 'QA';
+                const typeVal = row.type || 'QP';
+                const idcCode = getLinkedIdcCode(typeVal, dept, assignedCodes);
+                assignedCodes.push(idcCode);
+                const dateRaw = row.receivedDate || '2026-12-30';
+                const [y, m, d] = dateRaw.split('-');
+                const formattedDate = `${d}/${m}/${y}`;
+                const deptLabel = DEPT_META[dept]?.[currentLang] || dept;
+
+                idcDocs.unshift({
+                    dept,
+                    type: typeVal,
+                    idcCode,
+                    title: row.title.trim(),
+                    sender: `${deptLabel} (${currentUserEmail})`,
+                    date: formattedDate,
+                    status: 'ขอจัดทำ'
+                });
+            });
+
+            idcRequestRows = [{
+                dept: 'QA',
+                type: 'QP',
+                title: '',
+                receivedDate: document.getElementById('idc-date-filter')?.value || '2026-12-30'
+            }];
+            renderIdcRequestRows();
+            renderIdcTable();
+            alert(`บันทึกคำขอเลขเอกสารขาเข้า ${assignedCodes.join(', ')} เรียบร้อยแล้ว (จะแสดงใน ODC เมื่อเปลี่ยนสถานะเป็นขอดำเนินการ/เผยแพร่แล้ว)`);
+        }
+
+        function onIdcFilterChange() {
+            renderIdcTable();
+        }
+
+        function deriveDocTitleFromFile(fileName, typeVal) {
+            const base = String(fileName || '').replace(/\.(docx?|pdf|xlsx?)$/i, '').trim();
+            return base || (typeVal ? `เอกสารประเภท ${typeVal}` : 'เอกสารแนบ');
+        }
+
+        function loadSavedLocks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                DOCS.forEach(d => {
+                    if (saved[d.code]) {
+                        d.lock = { ...d.lock, ...saved[d.code].lock };
+                        if (saved[d.code].control) d.control = saved[d.code].control;
+                    }
+                });
+            } catch (_) {}
+        }
+
+        function persistLocks() {
+            const map = {};
+            DOCS.forEach(d => { map[d.code] = { lock: d.lock, control: d.control }; });
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+        }
+
+        function switchTab(tab) {
+            const views = {
+                newsletter: document.getElementById('view-newsletter'),
+                odc: document.getElementById('view-odc'),
+                idc: document.getElementById('view-idc'),
+                dar: document.getElementById('view-dar'),
+                admin: document.getElementById('view-admin')
+            };
+            Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== tab));
+
+            const tabs = {
+                newsletter: document.getElementById('tab-newsletter'),
+                odc: document.getElementById('tab-odc'),
+                idc: document.getElementById('tab-idc'),
+                dar: document.getElementById('tab-dar')
+            };
+            Object.entries(tabs).forEach(([k, btn]) => {
+                btn.className = k === tab
+                    ? 'rounded-lg bg-[#071b87] py-2.5 px-3 text-center text-sm font-semibold text-white shadow transition'
+                    : 'rounded-lg py-2.5 px-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 transition';
+            });
+
+            const gearBtn = document.getElementById('admin-gear-btn');
+            gearBtn.className = tab === 'admin'
+                ? 'inline-flex h-9 w-9 items-center justify-center rounded-md border border-white bg-white text-[#071b87] shadow transition'
+                : 'inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/40 bg-white/10 text-white hover:bg-white/20 transition';
+
+            if (tab === 'newsletter') renderNewsletterSystem();
+            if (tab === 'idc') {
+                renderIdcRequestRows();
+                renderIdcTable();
+            }
+            if (tab === 'dar') {
+                initSubmitForm();
+                renderDarHistory();
+            } else if (tab === 'admin') {
+                renderAdminTable();
+            }
+        }
+
+        function renderIdcTable() {
+            const t = I18N[currentLang];
+            const deptKey = document.getElementById('idc-dept-select')?.value || 'ALL';
+            const typeFilter = document.getElementById('idc-type-select')?.value || 'ALL';
+            const dateFilter = document.getElementById('idc-date-filter')?.value || '';
+            const query = (document.getElementById('idc-search-input')?.value || '').trim().toLowerCase();
+
+            const deptMeta = DEPT_META[deptKey] || DEPT_META.ALL;
+            const deptTitleEl = document.getElementById('idc-dept-title');
+            if (deptTitleEl) {
+                deptTitleEl.textContent = deptKey === 'ALL' ? t.allDeptsLabel : `${deptKey} ${deptMeta[currentLang]}`;
+            }
+
+            const filtered = idcDocs.filter(item => {
+                const matchDept = deptKey === 'ALL' || item.dept === deptKey;
+                const matchType = typeFilter === 'ALL' || item.type === typeFilter;
+                const matchQuery = !query ||
+                    item.idcCode.toLowerCase().includes(query) ||
+                    item.title.toLowerCase().includes(query) ||
+                    item.sender.toLowerCase().includes(query);
+                let matchDate = true;
+                if (dateFilter) {
+                    const [y, m, d] = dateFilter.split('-');
+                    const formatted = `${d}/${m}/${y}`;
+                    const formattedNoPad = `${Number(d)}/${Number(m)}/${y}`;
+                    matchDate = item.date === formatted || item.date === formattedNoPad;
+                }
+                return matchDept && matchType && matchQuery && matchDate;
+            });
+
+            document.getElementById('idc-count-badge').textContent = `${filtered.length} รายการ`;
+            const tbody = document.getElementById('idc-tbody');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">${t.noDocs}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                const typeCfg = DOC_TYPES[item.type] || { abbr: item.type || 'DOC', badge: 'bg-slate-50 text-slate-700 border-slate-200' };
+                const statusBadge = item.status === 'เผยแพร่แล้ว'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : item.status === 'ขอดำเนินการ'
+                        ? 'bg-blue-50 text-[#071b87] border-blue-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5 text-center font-semibold text-slate-600 whitespace-nowrap">${item.dept}</td>
+                        <td class="p-3.5 text-center">
+                            <span class="inline-block rounded border px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${typeCfg.badge}">${typeCfg.abbr}</span>
+                        </td>
+                        <td class="p-3.5 font-bold text-[#071b87] whitespace-nowrap">${item.idcCode}</td>
+                        <td class="p-3.5">${escapeHtml(item.title)}</td>
+                        <td class="p-3.5">${escapeHtml(item.sender)}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">${item.date}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <select onchange="updateIdcStatus('${item.idcCode}', this.value)" class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold border outline-none cursor-pointer ${statusBadge}">
+                                <option value="ขอจัดทำ" ${item.status === 'ขอจัดทำ' ? 'selected' : ''}>ขอจัดทำ</option>
+                                <option value="ขอดำเนินการ" ${item.status === 'ขอดำเนินการ' ? 'selected' : ''}>ขอดำเนินการ</option>
+                                <option value="เผยแพร่แล้ว" ${item.status === 'เผยแพร่แล้ว' ? 'selected' : ''}>เผยแพร่แล้ว</option>
+                            </select>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function resetIdcFilters() {
+            document.getElementById('idc-dept-select').value = 'ALL';
+            document.getElementById('idc-date-filter').value = '';
+            document.getElementById('idc-type-select').value = 'ALL';
+            document.getElementById('idc-search-input').value = '';
+            renderIdcTable();
+        }
+
+        function exportIdcCSV() {
+            const rows = [['แผนก', 'ประเภท', 'เลขที่เอกสาร', 'ชื่อเอกสาร', 'ฝ่าย/หน่วยงานที่เกี่ยวข้อง', 'วันที่รับ', 'สถานะ']];
+            document.querySelectorAll('#idc-tbody tr').forEach(tr => {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length < 7) return;
+                const statusVal = tds[6].querySelector('select')?.value || tds[6].innerText.trim();
+                rows.push([
+                    tds[0].innerText.trim(), tds[1].innerText.trim(), tds[2].innerText.trim(),
+                    tds[3].innerText.trim(), tds[4].innerText.trim(), tds[5].innerText.trim(), statusVal
+                ]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ddc-idc-documents.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function initSubmitForm() {
+            const sel = document.getElementById('dar-dept');
+            const prev = sel.value || 'QA';
+            sel.innerHTML = Object.entries(DEPT_META)
+                .filter(([k]) => k !== 'ALL')
+                .map(([k, v]) => `<option value="${k}">${k} ${v[currentLang]}</option>`)
+                .join('');
+            sel.value = prev;
+
+            const dateInput = document.getElementById('dar-date');
+            if (!dateInput.value) {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+            updateDarCodePreview();
+            renderUploadedFilesList();
+        }
+
+        function updateDarCodePreview() {
+            const dept = document.getElementById('dar-dept').value || 'QA';
+            const dateVal = document.getElementById('dar-date').value || '2026-12-30';
+            document.getElementById('dar-code-input').value = getNextDarCode(dept, dateVal);
+            renderUploadedFilesList();
+        }
+
+        function onDarFileSelected() {
+            const input = document.getElementById('dar-word-file');
+            const files = Array.from(input.files || []);
+            const validFiles = [];
+            for (const f of files) {
+                if (f.size > 20 * 1024 * 1024) {
+                    alert(`ไฟล์ ${f.name} เกิน 20 MB`);
+                    continue;
+                }
+                validFiles.push(f.name);
+            }
+            selectedDarFiles = validFiles;
+            renderUploadedFilesList();
+        }
+
+        function renderUploadedFilesList() {
+            const countEl = document.getElementById('dar-upload-count');
+            const nameEl = document.getElementById('dar-file-name');
+            const listEl = document.getElementById('dar-upload-list');
+            const dept = document.getElementById('dar-dept').value || 'QA';
+            const typeVal = document.getElementById('dar-type').value || 'QP';
+
+            countEl.textContent = String(selectedDarFiles.length);
+            nameEl.textContent = selectedDarFiles.length
+                ? `เลือกแล้ว ${selectedDarFiles.length} ไฟล์`
+                : 'ไม่ได้เลือกไฟล์ใด';
+
+            const assignedCodes = [];
+            listEl.innerHTML = selectedDarFiles.map(fileName => {
+                const docTitle = deriveDocTitleFromFile(fileName, typeVal);
+                const linkedCode = getLinkedIdcCode(typeVal, dept, assignedCodes);
+                assignedCodes.push(linkedCode);
+                return `
+                    <li class="flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-slate-700">
+                        <span class="font-semibold text-slate-900">${escapeHtml(fileName)}</span>
+                        <span class="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#071b87]">${linkedCode}</span>
+                        <span class="text-slate-500">${escapeHtml(docTitle)}</span>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function handleSubmitDAR() {
+            const dept = document.getElementById('dar-dept').value || 'QA';
+            const typeVal = document.getElementById('dar-type').value || 'QP';
+            const dateRaw = document.getElementById('dar-date').value || '2026-12-30';
+            const darCode = getNextDarCode(dept, dateRaw);
+            const idcCode = getLinkedIdcCode(typeVal, dept);
+
+            const [y, m, d] = dateRaw.split('-');
+            const formattedDate = `${d}/${m}/${y}`;
+            const files = selectedDarFiles.length ? [...selectedDarFiles] : ['ไม่มีไฟล์ (รายการเดิม)'];
+            const docTitle = selectedDarFiles.length
+                ? deriveDocTitleFromFile(selectedDarFiles[0], typeVal)
+                : `เอกสารขอแก้ไข (${typeVal})`;
+
+            darHistory.unshift({
+                darCode,
+                dept,
+                idcCode,
+                type: typeVal,
+                docTitle,
+                date: formattedDate,
+                files,
+                status: 'รอดำเนินการ'
+            });
+
+            if (selectedDarFiles.length) {
+                const deptLabel = DEPT_META[dept]?.[currentLang] || dept;
+                idcDocs.unshift({
+                    dept,
+                    type: typeVal,
+                    idcCode,
+                    title: `${docTitle} (${files.join(', ')})`,
+                    sender: `${deptLabel} (${currentUserEmail})`,
+                    date: formattedDate,
+                    status: 'ขอจัดทำ'
+                });
+            }
+
+            selectedDarFiles = [];
+            document.getElementById('dar-word-file').value = '';
+            updateDarCodePreview();
+            renderDarHistory();
+            renderIdcRequestRows();
+            renderIdcTable();
+            alert(`บันทึกคำขอ ${darCode} (IDC: ${idcCode}) เรียบร้อยแล้ว`);
+            window.open(DRIVE_DAR_UPLOAD_FOLDER_URL, '_blank', 'noopener');
+        }
+
+        function renderDarHistory() {
+            document.getElementById('dar-history-count').textContent = `${darHistory.length} รายการ`;
+            document.getElementById('dar-history-tbody').innerHTML = darHistory.map(item => {
+                const deptName = (DEPT_META[item.dept] && DEPT_META[item.dept][currentLang]) || '';
+                const filesHtml = item.files.map(f =>
+                    f.startsWith('ไม่มีไฟล์')
+                        ? `<span class="text-slate-400">${escapeHtml(f)}</span>`
+                        : `<div class="text-slate-700">${escapeHtml(f)}</div>`
+                ).join('');
+                return `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-5 py-4 font-bold text-[#071b87] whitespace-nowrap">${item.darCode}</td>
+                        <td class="px-5 py-4 whitespace-nowrap"><span class="font-bold text-slate-900">${item.dept}</span> <span class="text-slate-600">${deptName}</span></td>
+                        <td class="px-5 py-4 font-semibold text-sky-700 whitespace-nowrap">${item.idcCode}</td>
+                        <td class="px-5 py-4 font-bold text-slate-900 whitespace-nowrap">${item.type}</td>
+                        <td class="px-5 py-4 text-slate-800">${escapeHtml(item.docTitle)}</td>
+                        <td class="px-5 py-4 whitespace-nowrap">${item.date}</td>
+                        <td class="px-5 py-4 space-y-1">${filesHtml}</td>
+                        <td class="px-5 py-4 whitespace-nowrap">
+                            <span class="inline-block rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700 border border-amber-200">${item.status}</span>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function populateSelects() {
+            const deptSelects = [document.getElementById('dept-select'), document.getElementById('idc-dept-select')].filter(Boolean);
+            deptSelects.forEach(deptSelect => {
+                const prevDept = deptSelect.value || 'ALL';
+                deptSelect.innerHTML = Object.entries(DEPT_META).map(([key, val]) =>
+                    `<option value="${key}">${key === 'ALL' ? val[currentLang] : `${key} ${val[currentLang]}`}</option>`
+                ).join('');
+                deptSelect.value = prevDept;
+            });
+
+            const typeSelects = [document.getElementById('type-select'), document.getElementById('idc-type-select')].filter(Boolean);
+            typeSelects.forEach(typeSelect => {
+                const prevType = typeSelect.value || 'ALL';
+                typeSelect.innerHTML = Object.entries(DOC_TYPES).map(([key, val]) =>
+                    `<option value="${key}">${val[currentLang]}</option>`
+                ).join('');
+                typeSelect.value = prevType;
+            });
+        }
+
+        function applyLanguageUI() {
+            const t = I18N[currentLang];
+            document.documentElement.lang = currentLang;
+
+            document.getElementById('login-title').textContent = t.loginTitle;
+            document.getElementById('login-subtitle').textContent = t.loginSub;
+            document.getElementById('label-email').textContent = t.email;
+            document.getElementById('label-password').textContent = t.password;
+            document.getElementById('login-btn').textContent = t.loginBtn;
+            document.getElementById('forgot-link').textContent = t.forgot;
+            document.getElementById('register-link').textContent = t.register;
+
+            document.getElementById('ddc-header-title').textContent = t.headerTitle;
+            document.getElementById('ddc-header-sub').textContent = t.headerSub;
+            document.getElementById('logout-btn').textContent = t.logout;
+            document.getElementById('tab-newsletter').textContent = t.tabNewsletter;
+            document.getElementById('tab-odc').textContent = t.tabOdc;
+            document.getElementById('tab-idc').textContent = t.tabIdc;
+            document.getElementById('tab-dar').textContent = t.tabDar;
+
+            document.getElementById('newsletter-heading').textContent = t.newsletterHeading;
+            document.getElementById('newsletter-sub').textContent = t.newsletterSub;
+            document.getElementById('idc-heading').textContent = t.idcHeading;
+            document.getElementById('idc-sub').textContent = t.idcSub;
+
+            document.getElementById('search-heading').textContent = t.searchHeading;
+            document.getElementById('search-sub').textContent = t.searchSub;
+            document.getElementById('label-dept').textContent = t.dept;
+            document.getElementById('label-date').textContent = t.date;
+            document.getElementById('label-type').textContent = t.type;
+            document.getElementById('label-keyword').textContent = t.keyword;
+            document.getElementById('search-input').placeholder = t.keywordPlaceholder;
+            document.getElementById('reset-btn').textContent = t.reset;
+            document.getElementById('search-btn').textContent = t.search;
+
+            document.getElementById('th-dept').textContent = t.thDept;
+            document.getElementById('th-type').textContent = t.thType;
+            document.getElementById('th-code').textContent = t.thCode;
+            document.getElementById('th-name').textContent = t.thName;
+            document.getElementById('th-req').textContent = t.thReq;
+            document.getElementById('th-eff').textContent = t.thEff;
+
+            document.getElementById('submit-heading').textContent = t.submitHeading;
+            document.getElementById('submit-sub').textContent = t.submitSub;
+
+            document.getElementById('admin-heading').textContent = t.adminHeading;
+            document.getElementById('admin-sub').textContent = t.adminSub;
+
+            document.getElementById('modal-title').textContent = t.modalTitle;
+            document.getElementById('modal-email-label').textContent = t.modalEmailLabel;
+            document.getElementById('modal-pin-label').textContent = t.modalPinLabel;
+            document.getElementById('modal-cancel').textContent = t.modalCancel;
+            document.getElementById('modal-submit').textContent = t.modalSubmit;
+
+            document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
+                btn.textContent = currentLang === 'th' ? 'TH | EN' : 'EN | TH';
+            });
+
+            populateSelects();
+            renderIdcRequestRows();
+            renderNewsletterSystem();
+            renderTable();
+            renderIdcTable();
+            if (!document.getElementById('view-dar').classList.contains('hidden')) {
+                initSubmitForm();
+                renderDarHistory();
+            }
+            if (!document.getElementById('view-admin').classList.contains('hidden')) renderAdminTable();
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'th' ? 'en' : 'th';
+            applyLanguageUI();
+        }
+
+        function fileIcon(doc, format) {
+            const enabled = doc[format.toLowerCase()];
+            if (!enabled) return `<span class="text-slate-400 font-medium">${EMPTY_FILE_LABEL}</span>`;
+
+            const isLocked = Boolean(doc.lock && doc.lock[format]);
+            const token = `${currentUserEmail}::${doc.code}::${format}`;
+            const unlocked = !isLocked || unlockedTokens.has(token);
+
+            const styles = {
+                PDF:   'bg-red-50 text-red-600 border-red-200 hover:bg-red-100',
+                WORD:  'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100',
+                EXCEL: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+            }[format];
+
+            const label = format === 'PDF' ? 'PDF' : format === 'WORD' ? 'W' : 'X';
+            const lockBadge = isLocked ? `<span class="text-[10px] leading-none">${unlocked ? '🔓' : '🔒'}</span>` : '';
+
+            return `
+                <button type="button" onclick="handleOpenFile('${doc.code}', '${format}')"
+                    class="inline-flex items-center justify-center gap-0.5 rounded border px-1.5 py-1 text-[11px] font-bold transition ${styles}">
+                    <span>${label}</span>
+                    ${lockBadge}
+                </button>`;
+        }
+
+        function handleOpenFile(docCode, format) {
+            const doc = DOCS.find(d => d.code === docCode);
+            if (!doc) return;
+
+            const isLocked = Boolean(doc.lock && doc.lock[format]);
+            const token = `${currentUserEmail}::${doc.code}::${format}`;
+            if (!isLocked || unlockedTokens.has(token)) {
+                if (doc.driveUrl) {
+                    window.open(doc.driveUrl, '_blank', 'noopener');
+                }
+                alert(currentLang === 'th' ? `เปิดไฟล์ ${format} ของเอกสาร ${doc.code} เรียบร้อยแล้ว` : `Opened ${format} file for ${doc.code}`);
+                return;
+            }
+
+            pendingDocAuth = { doc, format };
+            document.getElementById('modal-doc-info').textContent = `${doc.code} ${currentLang === 'th' ? doc.nameTh : doc.nameEn} (${format})`;
+            document.getElementById('modal-email').value = currentUserEmail;
+            document.getElementById('modal-pin').value = '';
+            document.getElementById('modal-error').classList.add('hidden');
+            document.getElementById('doc-auth-modal').classList.remove('hidden');
+        }
+
+        function closeDocModal() {
+            pendingDocAuth = null;
+            document.getElementById('doc-auth-modal').classList.add('hidden');
+        }
+
+        function verifyDocAccess() {
+            if (!pendingDocAuth) return;
+            const email = document.getElementById('modal-email').value.trim().toLowerCase();
+            const pin = document.getElementById('modal-pin').value.trim();
+            const { doc, format } = pendingDocAuth;
+
+            const isAllowedEmail = doc.allowedEmails.map(e => e.toLowerCase()).includes(email);
+            const isValidPin = pin.length >= 4 && (pin === doc.pinHint || pin.length >= 8);
+
+            if (!isAllowedEmail || !isValidPin) {
+                const err = document.getElementById('modal-error');
+                err.textContent = I18N[currentLang].modalErrAuth;
+                err.classList.remove('hidden');
+                return;
+            }
+
+            currentUserEmail = email;
+            unlockedTokens.add(`${currentUserEmail}::${doc.code}::${format}`);
+            closeDocModal();
+            renderTable();
+            alert(currentLang === 'th' ? `ยืนยันสิทธิ์สำเร็จ เปิดไฟล์ ${format} สำหรับ ${doc.code}` : `Authenticated. Opening ${format} for ${doc.code}`);
+        }
+
+        function renderTable() {
+            const t = I18N[currentLang];
+            const deptKey = document.getElementById('dept-select').value || 'ALL';
+            const typeFilter = document.getElementById('type-select').value || 'ALL';
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+
+            const deptMeta = DEPT_META[deptKey] || DEPT_META.ALL;
+            if (deptKey === 'ALL') {
+                document.getElementById('dept-title').textContent = t.allDeptsLabel;
+                document.getElementById('dept-code').textContent = t.allDeptsSub;
+            } else {
+                document.getElementById('dept-title').textContent = `${deptKey} ${deptMeta[currentLang]}`;
+                document.getElementById('dept-code').textContent = `${t.deptCodePrefix} ${deptKey}`;
+            }
+
+            const filtered = DOCS.filter(d => {
+                const matchDept = deptKey === 'ALL' || d.dept === deptKey;
+                const matchType = typeFilter === 'ALL' || d.type === typeFilter;
+                const title = `${d.nameTh} ${d.nameEn}`.toLowerCase();
+                const matchQuery = !query || d.code.toLowerCase().includes(query) || title.includes(query);
+                return matchDept && matchType && matchQuery;
+            });
+
+            document.getElementById('doc-count').textContent = `${t.foundPrefix} ${filtered.length} ${t.foundSuffix}`;
+
+            const tbody = document.getElementById('docs-tbody');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-slate-400">${t.noDocs}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(d => {
+                const typeCfg = DOC_TYPES[d.type] || { abbr: d.type, badge: 'bg-slate-50 text-slate-700 border-slate-200' };
+                const ctrlStyle = CONTROL_STYLE[d.control] || 'bg-slate-100 text-slate-700 border-slate-200';
+                const docTitle = currentLang === 'th' ? d.nameTh : d.nameEn;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-3.5 text-center font-semibold text-slate-600 whitespace-nowrap">${d.dept}</td>
+                        <td class="p-3.5 text-center">
+                            <span class="inline-block rounded border px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${typeCfg.badge}">${typeCfg.abbr}</span>
+                        </td>
+                        <td class="p-3.5 font-bold text-[#071b87] whitespace-nowrap">${d.code}</td>
+                        <td class="p-3.5 truncate" title="${escapeHtml(docTitle)}">${escapeHtml(docTitle)}</td>
+                        <td class="p-2.5 text-center border-l border-slate-100">${fileIcon(d, 'PDF')}</td>
+                        <td class="p-2.5 text-center border-l border-slate-100">${fileIcon(d, 'WORD')}</td>
+                        <td class="p-2.5 text-center border-l border-slate-100 border-r border-slate-100">${fileIcon(d, 'EXCEL')}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">${d.reqDate}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">${d.effDate}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">${d.rev}</td>
+                        <td class="p-3.5 text-center whitespace-nowrap">
+                            <span class="inline-block rounded border px-2.5 py-0.5 text-[11px] font-bold ${ctrlStyle}">${d.control}</span>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-tbody');
+            tbody.innerHTML = DOCS.map(d => {
+                const title = currentLang === 'th' ? d.nameTh : d.nameEn;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3 font-bold text-[#071b87] whitespace-nowrap">${d.code}</td>
+                        <td class="p-3">${escapeHtml(title)}</td>
+                        ${['PDF', 'WORD', 'EXCEL'].map(fmt => {
+                            const available = d[fmt.toLowerCase()];
+                            const checked = Boolean(d.lock && d.lock[fmt]);
+                            return `
+                                <td class="p-3 text-center">
+                                    <input type="checkbox" ${available ? '' : 'disabled'} ${checked ? 'checked' : ''}
+                                        onchange="toggleDocLock('${d.code}', '${fmt}', this.checked)"
+                                        class="h-4 w-4 accent-[#071b87] cursor-pointer disabled:opacity-30">
+                                </td>`;
+                        }).join('')}
+                        <td class="p-3 text-center">
+                            <select onchange="updateDocControl('${d.code}', this.value)" class="rounded border border-slate-200 px-2 py-1 text-xs font-bold">
+                                ${['CD', 'UD', 'OD', 'ED'].map(c => `<option value="${c}" ${d.control === c ? 'selected' : ''}>${c}</option>`).join('')}
+                            </select>
+                        </td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function toggleDocLock(code, format, locked) {
+            const doc = DOCS.find(d => d.code === code);
+            if (!doc) return;
+            doc.lock[format] = locked;
+            persistLocks();
+            renderTable();
+        }
+
+        function updateDocControl(code, control) {
+            const doc = DOCS.find(d => d.code === code);
+            if (!doc) return;
+            doc.control = control;
+            persistLocks();
+            renderTable();
+        }
+
+        function resetAdminLocks() {
+            DEFAULT_LOCKS.forEach(item => {
+                const doc = DOCS.find(d => d.code === item.code);
+                if (doc) {
+                    doc.lock = { ...item.lock };
+                    doc.control = item.control;
+                }
+            });
+            persistLocks();
+            renderAdminTable();
+            renderTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('dept-select').value = 'ALL';
+            document.getElementById('date-filter').value = '';
+            document.getElementById('type-select').value = 'ALL';
+            document.getElementById('search-input').value = '';
+            renderTable();
+        }
+
+        function exportCSV() {
+            const rows = [[
+                currentLang === 'th' ? 'แผนก' : 'Dept',
+                currentLang === 'th' ? 'ประเภท' : 'Type',
+                currentLang === 'th' ? 'เลขที่เอกสาร' : 'Doc No.',
+                currentLang === 'th' ? 'ชื่อเอกสาร' : 'Title',
+                'PDF', 'WORD', 'EXCEL',
+                currentLang === 'th' ? 'วันที่ร้องขอ' : 'Request Date',
+                currentLang === 'th' ? 'วันที่มีผล' : 'Effective Date',
+                'REV.', 'CONTROL'
+            ]];
+            document.querySelectorAll('#docs-tbody tr').forEach(tr => {
+                const tds = tr.querySelectorAll('td');
+                if (tds.length < 11) return;
+                rows.push([
+                    tds[0].innerText.trim(), tds[1].innerText.trim(), tds[2].innerText.trim(), tds[3].innerText.trim(),
+                    tds[4].querySelector('button') ? 'YES' : EMPTY_FILE_LABEL,
+                    tds[5].querySelector('button') ? 'YES' : EMPTY_FILE_LABEL,
+                    tds[6].querySelector('button') ? 'YES' : EMPTY_FILE_LABEL,
+                    tds[7].innerText.trim(), tds[8].innerText.trim(), tds[9].innerText.trim(), tds[10].innerText.trim()
+                ]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ddc-documents.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function syncNewsletterCodeYear() {
+            const idVal = document.getElementById('nl-edit-id').value;
+            if (idVal) return;
+            const dateIso = document.getElementById('nl-edit-date').value || '2026-12-30';
+            const by = (parseInt(dateIso.split('-')[0], 10) || 2026) + 543;
+            const nameInput = document.getElementById('nl-edit-name');
+            const m = String(nameInput.value || '').match(/ฉบับที่\s*\d+/);
+            nameInput.value = `${m ? m[0] : `ฉบับที่ ${newsletters.length + 1}`} / ${by}`;
+        }
+
+        function generateAISummaryFromFilesAndBody(topic, body, attachments) {
+            const files = Array.isArray(attachments) ? attachments : [];
+            const cleanBody = String(body || '').replace(/\s+/g, ' ').trim();
+            if (files.length && cleanBody) return `สรุปจาก ${files.length} ไฟล์แนบ และเนื้อหา: ${cleanBody.slice(0, 120)}`;
+            if (files.length) return `สรุปจาก ${files.length} ไฟล์แนบ เรื่อง ${topic || ''}`;
+            return cleanBody ? `${topic ? `${topic}: ` : ''}${cleanBody.slice(0, 120)}` : (topic || '');
+        }
+
+        async function runAutoAISummary() {
+            const topic = document.getElementById('nl-edit-topic').value.trim();
+            const bodyEl = document.getElementById('nl-edit-body');
+            const body = bodyEl.value.trim();
+            const statusEl = document.getElementById('nl-ai-status');
+            const aiBtn = document.getElementById('nl-ai-btn');
+
+            if (!topic && !body && !draftAttachments.length) {
+                statusEl.textContent = 'กรุณากรอกหัวข้อข่าว รายละเอียด หรือแนบไฟล์ก่อนกด AI สรุปอัตโนมัติ';
+                statusEl.classList.remove('hidden');
+                return;
+            }
+
+            let apiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+            if (!apiKey) {
+                apiKey = prompt('กรุณากรอก Gemini API Key เพื่อเชื่อมต่อ AI จริง:');
+                if (!apiKey || !apiKey.trim()) return;
+                apiKey = apiKey.trim();
+                localStorage.setItem(GEMINI_KEY_STORAGE, apiKey);
+            }
+
+            statusEl.textContent = 'กำลังให้ AI อ่านและสรุปรายละเอียด...';
+            statusEl.classList.remove('hidden');
+            aiBtn.disabled = true;
+
+            try {
+                const parts = [
+                    {
+                        text: `สรุปข้อมูลจดหมายข่าวต่อไปนี้ให้กระชับ ชัดเจน เป็นภาษาไทยสำหรับประกาศภายในองค์กร (ตอบเฉพาะข้อความสรุปที่พร้อมนำไปใส่ในช่องรายละเอียดจดหมายข่าวโดยตรง ไม่ต้องมีคำเกริ่น)\nหัวข้อข่าว: ${topic || '-'}\nรายละเอียดเดิม: ${body || '-'}`
+                    }
+                ];
+
+                draftAttachments.forEach(att => {
+                    if (att.dataUrl && (att.type === 'image' || att.type === 'pdf')) {
+                        const base64Data = String(att.dataUrl).split(',')[1];
+                        const mimeType = att.mime || (att.type === 'pdf' ? 'application/pdf' : 'image/png');
+                        if (base64Data) {
+                            parts.push({ inline_data: { mime_type: mimeType, data: base64Data } });
+                        }
+                    } else if (att.name) {
+                        parts.push({ text: `ไฟล์แนบ: ${att.name}` });
+                    }
+                });
+
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts }] })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                const summaryText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                if (!summaryText) throw new Error('Empty AI response');
+
+                bodyEl.value = summaryText;
+                draftAISummary = summaryText;
+                statusEl.textContent = '';
+                statusEl.classList.add('hidden');
+            } catch (err) {
+                statusEl.textContent = `ไม่สามารถเชื่อมต่อ AI ได้ (${err.message})`;
+                statusEl.classList.remove('hidden');
+            } finally {
+                aiBtn.disabled = false;
+            }
+        }
+
+        function onNewsletterFilesSelected() {
+            const input = document.getElementById('nl-attach-input');
+            const files = Array.from(input.files || []);
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const mime = file.type || '';
+                    const isImage = mime.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+                    const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(file.name);
+                    draftAttachments.push({ name: file.name, type: isImage ? 'image' : (isPdf ? 'pdf' : 'file'), mime, dataUrl: reader.result });
+                    renderDraftAttachments();
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = '';
+        }
+
+        function removeDraftAttachment(idx) {
+            draftAttachments.splice(idx, 1);
+            renderDraftAttachments();
+        }
+
+        function renderDraftAttachments() {
+            const wrap = document.getElementById('nl-attachments-preview');
+            if (!wrap) return;
+            wrap.innerHTML = draftAttachments.map((att, idx) => `
+                <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#f8faff] px-2.5 py-1 text-[11px] text-slate-700">
+                    <span class="font-medium max-w-[180px] truncate">${escapeHtml(att.name)}</span>
+                    <button type="button" onclick="removeDraftAttachment(${idx})" class="text-slate-400 hover:text-red-600 font-bold">✕</button>
+                </span>
+            `).join('');
+        }
+
+        function renderNewsletterAttachmentsHtml(attachments) {
+            const list = Array.isArray(attachments) ? attachments : [];
+            if (!list.length) return '';
+            const images = list.filter(a => a.type === 'image' && a.dataUrl);
+            const pdfs = list.filter(a => a.type === 'pdf' && a.dataUrl);
+            let html = '<div class="space-y-3 pt-2">';
+            if (images.length) html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">` + images.map(img => `<figure class="rounded-lg border border-slate-200 bg-white p-2"><img src="${img.dataUrl}" class="max-h-64 w-full object-contain rounded"></figure>`).join('') + `</div>`;
+            if (pdfs.length) html += pdfs.map(pdf => `<div class="rounded-lg border border-slate-200 bg-white p-3 space-y-2"><div class="text-xs font-semibold text-[#071b87]">${escapeHtml(pdf.name)}</div><iframe src="${pdf.dataUrl}" class="h-72 w-full rounded border border-slate-100"></iframe></div>`).join('');
+            return html + '</div>';
+        }
+
+        function renderNewsletterSystem() {
+            const grid = document.getElementById('newsletter-featured-grid');
+            grid.innerHTML = newsletters.slice(0, 3).map((nl, idx) => `
+                <article onclick="openNewsletterPreviewModal(${idx})" class="cursor-pointer rounded-xl border border-slate-200 bg-[#fbfdff] p-5 space-y-2 hover:border-[#071b87]/40 hover:shadow-sm transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-block rounded px-2.5 py-0.5 text-[11px] font-bold bg-blue-100 text-[#071b87]">${nl.dateLabel}</span>
+                        <span class="text-slate-400 hover:text-[#071b87] transition" title="ดูรายละเอียด">${EYE_ICON_SVG}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">${escapeHtml(nl.topic)}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(nl.summary)}</p>
+                </article>
+            `).join('');
+
+            const q = (document.getElementById('nl-search')?.value || '').trim().toLowerCase();
+            const fromDate = document.getElementById('nl-date-from')?.value || '';
+            const toDate = document.getElementById('nl-date-to')?.value || '';
+            const filtered = newsletters.filter(nl => {
+                const matchYear = selectedNewsletterYear === 'ALL' || String(nl.dateIso || '').startsWith(selectedNewsletterYear);
+                const matchQuery = !q || nl.name.toLowerCase().includes(q) || nl.topic.toLowerCase().includes(q) || nl.summary.toLowerCase().includes(q);
+                return matchYear && matchQuery && (!fromDate || nl.dateIso >= fromDate) && (!toDate || nl.dateIso <= toDate);
+            });
+
+            document.getElementById('nl-tbody').innerHTML = filtered.map((nl, index) => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="p-3 text-center font-semibold text-slate-500">${index + 1}</td>
+                    <td class="p-3 font-semibold text-slate-900">${escapeHtml(nl.name)}</td>
+                    <td class="p-3 text-slate-700">${escapeHtml(nl.topic)}</td>
+                    <td class="p-3 text-center whitespace-nowrap">${nl.dateLabel}</td>
+                    <td class="p-3 text-center"><button type="button" onclick="openNewsletterPreviewById(${nl.id})" title="ดูจดหมายข่าว" aria-label="ดูจดหมายข่าว" class="inline-flex items-center justify-center rounded bg-[#071b87] p-1.5 text-white hover:bg-[#05145f]">${EYE_ICON_SVG}</button></td>
+                    <td class="p-3 text-center">
+                        <div class="inline-flex gap-1.5">
+                            <button type="button" onclick="openNewsletterEditor(${nl.id})" class="rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold">✎</button>
+                            <button type="button" onclick="deleteNewsletterItem(${nl.id})" class="rounded border border-red-200 px-2 py-1 text-[11px] font-semibold text-red-600">🗑</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function setNewsletterYear(year) {
+            selectedNewsletterYear = year;
+            document.querySelectorAll('.nl-year-btn').forEach(btn => {
+                btn.className = btn.dataset.nlYear === year
+                    ? 'nl-year-btn rounded-md bg-[#071b87] px-3 py-1 text-xs font-bold text-white'
+                    : 'nl-year-btn rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+            });
+            renderNewsletterSystem();
+        }
+
+        function renderNewsletterDetailCard(nl) {
+            return `<div class="flex justify-between gap-2"><span class="text-xs font-bold text-[#071b87]">${escapeHtml(nl.name)}</span><span class="text-xs text-slate-500">${nl.dateLabel}</span></div><h4 class="text-base font-bold text-slate-900">${escapeHtml(nl.topic)}</h4><p class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(nl.body || nl.summary)}</p>${renderNewsletterAttachmentsHtml(nl.attachments)}`;
+        }
+
+        function openNewsletterPreviewModal(index = 0) {
+            activePreviewIndex = index;
+            const topThree = newsletters.slice(0, 3);
+            document.getElementById('nl-preview-cards').innerHTML = topThree.map((nl, idx) => `<button type="button" onclick="openNewsletterPreviewModal(${idx})" class="text-left rounded-xl border p-4 ${idx === index ? 'border-[#071b87] bg-blue-50/50' : 'border-slate-200 bg-white'}"><p class="text-xs font-bold text-slate-900">${escapeHtml(nl.topic)}</p></button>`).join('');
+            document.getElementById('nl-preview-detail').innerHTML = renderNewsletterDetailCard(topThree[index]);
+            document.getElementById('nl-preview-modal').classList.remove('hidden');
+        }
+
+        function openNewsletterPreviewById(id) {
+            const nl = newsletters.find(n => n.id === id);
+            if (!nl) return;
+            document.getElementById('nl-preview-cards').innerHTML = '';
+            document.getElementById('nl-preview-detail').innerHTML = renderNewsletterDetailCard(nl);
+            document.getElementById('nl-preview-modal').classList.remove('hidden');
+        }
+
+        function closeNewsletterPreviewModal() { document.getElementById('nl-preview-modal').classList.add('hidden'); }
+
+        function openNewsletterEditor(id = null) {
+            document.getElementById('nl-ai-status').classList.add('hidden');
+            if (id) {
+                const nl = newsletters.find(n => n.id === id);
+                if (!nl) return;
+                document.getElementById('nl-editor-title').textContent = 'แก้ไขจดหมายข่าว';
+                document.getElementById('nl-edit-id').value = String(nl.id);
+                document.getElementById('nl-edit-name').value = nl.name;
+                document.getElementById('nl-edit-topic').value = nl.topic;
+                document.getElementById('nl-edit-date').value = nl.dateIso;
+                document.getElementById('nl-edit-body').value = nl.body || nl.summary;
+                draftAISummary = nl.summary || '';
+                draftAttachments = [...(nl.attachments || [])];
+            } else {
+                document.getElementById('nl-editor-title').textContent = 'เพิ่มจดหมายข่าว';
+                document.getElementById('nl-edit-id').value = '';
+                document.getElementById('nl-edit-date').value = '2026-12-30';
+                document.getElementById('nl-edit-name').value = `ฉบับที่ ${newsletters.length + 1} / 2569`;
+                document.getElementById('nl-edit-topic').value = '';
+                document.getElementById('nl-edit-body').value = '';
+                draftAISummary = '';
+                draftAttachments = [];
+            }
+            renderDraftAttachments();
+            document.getElementById('nl-editor-modal').classList.remove('hidden');
+        }
+
+        function closeNewsletterEditor() { document.getElementById('nl-editor-modal').classList.add('hidden'); }
+
+        function saveNewsletterItem() {
+            const idVal = document.getElementById('nl-edit-id').value;
+            const name = document.getElementById('nl-edit-name').value.trim();
+            const topic = document.getElementById('nl-edit-topic').value.trim();
+            const dateIso = document.getElementById('nl-edit-date').value || '2026-12-30';
+            const body = document.getElementById('nl-edit-body').value.trim();
+            const [y, m, d] = dateIso.split('-');
+            const summary = draftAISummary || body.slice(0, 120);
+            if (idVal) {
+                const nl = newsletters.find(n => String(n.id) === idVal);
+                if (nl) Object.assign(nl, { name, topic, dateIso, dateLabel: `${d}/${m}/${y}`, body, summary, attachments: [...draftAttachments] });
+            } else {
+                newsletters.unshift({ id: Math.max(0, ...newsletters.map(n => n.id)) + 1, name, topic, dateIso, dateLabel: `${d}/${m}/${y}`, badgeClass: 'bg-blue-100 text-[#071b87]', summary, body, attachments: [...draftAttachments] });
+            }
+            closeNewsletterEditor();
+            renderNewsletterSystem();
+        }
+
+        function deleteNewsletterItem(id) {
+            if (newsletters.length <= 1) return;
+            const idx = newsletters.findIndex(n => n.id === id);
+            if (idx !== -1) { newsletters.splice(idx, 1); renderNewsletterSystem(); }
+        }
+
+        function handleLogin() {
+            currentUserEmail = document.getElementById('login-email').value.trim().toLowerCase() || 'user@phuketinter.com';
+            showDashboard();
+        }
+
+        function showDashboard() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('ddc-page').classList.remove('hidden');
+            switchTab('odc');
+            applyLanguageUI();
+        }
+
+        function showLogin() {
+            unlockedTokens.clear();
+            document.getElementById('ddc-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+        }
+
+        loadSavedLocks();
+        populateSelects();
+        applyLanguageUI();
+    </script>
+</body>
+</html>
