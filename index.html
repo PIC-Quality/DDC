@@ -190,10 +190,18 @@
                             <h2 id="search-heading" class="text-xl font-bold text-[#071b87] mt-0.5">เอกสารขาออก ODC</h2>
                             <p id="search-sub" class="text-xs text-slate-500 mt-0.5">เลือกแผนก ช่วงเวลา และประเภทเอกสารที่ต้องการ</p>
                         </div>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="loadOdcFilesFromDrive()" class="rounded-lg border border-sky-700 px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 transition">ซิงก์ Drive</button>
-                            <button id="csv-btn" onclick="exportCSV()" class="rounded-lg border border-[#071b87] px-4 py-2 text-xs font-semibold text-[#071b87] hover:bg-blue-50 transition">Extract CSV</button>
-                        </div>
+                       <div class="flex flex-wrap items-center gap-2">
+    <span id="odc-sync-status" class="text-[11px] text-slate-500"></span>
+    <button type="button" id="odc-sync-btn" onclick="loadOdcFilesFromDrive(true)" class="rounded-lg border border-sky-700 px-3.5 py-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 transition">
+        รีเฟรช / ซิงก์ Drive
+    </button>
+    <button id="csv-btn" onclick="exportCSV()" class="rounded-lg border border-[#071b87] px-4 py-2 text-xs font-semibold text-[#071b87] hover:bg-blue-50 transition">
+        Extract CSV
+    </button>
+</div>
+```[cite: 23]
+
+ส่วน `<div class="grid ...">` ด้านล่างที่เป็นตัวกรองแผนก/วันที่/ประเภท/คำค้นหา ไม่ต้องไปยุ่งครับ[cite: 23]
                     </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
                         <div>
@@ -975,20 +983,61 @@
             alert('บันทึกสิทธิ์ผู้ใช้ลงชีท Admin เรียบร้อยแล้ว');
         }
 
-        async function loadOdcFilesFromDrive() {
-            try {
-                const res = await fetch(`${APPS_SCRIPT_URL}?action=listOdcFiles`);
-                const data = await res.json();
-                if (data && data.ok && Array.isArray(data.docs)) {
-                    data.docs.forEach(d => {
-                        if (!DOCS.some(x => x.code === d.code)) {
-                            DOCS.push({ ...d, lock: { PDF: false, WORD: false, EXCEL: false }, allowedEmails: [currentUserEmail, 'quality@phuketinter.com'], pinHint: '1234' });
-                        }
-                    });
-                    renderTable();
-                }
-            } catch (_) {}
+        let odcSyncTimer = null;
+
+async function loadOdcFilesFromDrive(resetDeptIfEmpty = false) {
+    const statusEl = document.getElementById('odc-sync-status');
+    const btnEl = document.getElementById('odc-sync-btn');
+    if (btnEl) btnEl.disabled = true;
+    if (statusEl) statusEl.textContent = 'กำลังซิงก์ Drive...';
+
+    try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=listOdcFiles&_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error(data?.error || 'Sync failed');
+
+        const driveDocs = Array.isArray(data.docs) ? data.docs : [];
+        let added = 0;
+        driveDocs.forEach(d => {
+            const exists = DOCS.find(x => x.code === d.code);
+            if (!exists) {
+                DOCS.unshift({
+                    ...d,
+                    lock: { PDF: false, WORD: false, EXCEL: false },
+                    allowedEmails: [currentUserEmail, 'quality@phuketinter.com'],
+                    pinHint: '1234'
+                });
+                added++;
+            } else if (d.driveUrl) {
+                exists.driveUrl = d.driveUrl;
+            }
+        });
+
+        const deptSelect = document.getElementById('dept-select');
+        if (resetDeptIfEmpty && deptSelect && deptSelect.value !== 'ALL') {
+            const hasInSelectedDept = DOCS.some(x => x.dept === deptSelect.value);
+            if (!hasInSelectedDept) deptSelect.value = 'ALL';
         }
+
+        renderTable();
+        const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (statusEl) statusEl.textContent = `ซิงก์แล้ว ${nowTime} (Drive ${driveDocs.length} ไฟล์, ใหม่ ${added})`;
+    } catch (err) {
+        if (statusEl) statusEl.textContent = `ซิงก์ไม่สำเร็จ: ${err.message}`;
+    } finally {
+        if (btnEl) btnEl.disabled = false;
+    }
+}
+
+function startAutoOdcSync() {
+    if (odcSyncTimer) clearInterval(odcSyncTimer);
+    loadOdcFilesFromDrive(false);
+    odcSyncTimer = setInterval(() => {
+        const isOdcVisible = !document.getElementById('view-odc').classList.contains('hidden');
+        const isLoggedIn = !document.getElementById('ddc-page').classList.contains('hidden');
+        if (isLoggedIn && isOdcVisible) loadOdcFilesFromDrive(false);
+    }, 60000);
+}
 
         function renderIdcRequestRows() {
             const container = document.getElementById('idc-request-rows');
