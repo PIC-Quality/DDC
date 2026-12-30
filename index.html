@@ -13,6 +13,14 @@
         .ddc-rounded-table thead th:last-child { border-top-right-radius: 12px; }
         .ddc-rounded-table tbody tr:last-child td:first-child { border-bottom-left-radius: 12px; }
         .ddc-rounded-table tbody tr:last-child td:last-child { border-bottom-right-radius: 12px; }
+        .ddc-odc-grid th,
+.ddc-odc-grid td {
+    border-right: 1px solid #e2e8f0;
+}
+.ddc-odc-grid th:last-child,
+.ddc-odc-grid td:last-child {
+    border-right: none;
+}
     </style>
 </head>
 <body class="min-h-screen bg-[#f4f7fb] text-slate-800">
@@ -1242,57 +1250,76 @@ function startAutoOdcSync() {
             ['type-select','idc-type-select'].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=Object.entries(DOC_TYPES).map(([k,v])=>`<option value="${k}">${v[currentLang]}</option>`).join('');});
         }
         function toggleLang(){ currentLang = currentLang==='th'?'en':'th'; populateSelects(); renderTable(); renderIdcTable(); }
-        function fileIcon(doc, format){
-            if(!doc[format.toLowerCase()]) return `<span class="text-slate-400">${EMPTY_FILE_LABEL}</span>`;
-            const locked = Boolean(doc.lock && doc.lock[format]);
-            const unlocked = !locked || unlockedTokens.has(`${currentUserEmail}::${doc.code}::${format}`);
-            return `<button type="button" onclick="handleOpenFile('${doc.code}','${format}')" class="rounded border px-1.5 py-1 text-[11px] font-bold">${format==='PDF'?'PDF':format==='WORD'?'W':'X'} ${locked?(unlocked?'🔓':'🔒'):''}</button>`;
-        }
-        function handleOpenFile(code, format){
-            const doc = DOCS.find(d=>d.code===code); if(!doc) return;
-            const locked = Boolean(doc.lock && doc.lock[format]);
-            const token = `${currentUserEmail}::${doc.code}::${format}`;
-            if(!locked || unlockedTokens.has(token)){ if(doc.driveUrl) window.open(doc.driveUrl,'_blank','noopener'); return alert(`เปิดไฟล์ ${format} ของ ${code}`); }
-            pendingDocAuth = {doc,format};
-            document.getElementById('modal-doc-info').textContent = `${doc.code} (${format})`;
-            document.getElementById('modal-email').value = currentUserEmail;
-            document.getElementById('modal-pin').value = '';
-            document.getElementById('doc-auth-modal').classList.remove('hidden');
-        }
-        function closeDocModal(){ pendingDocAuth=null; document.getElementById('doc-auth-modal').classList.add('hidden'); }
-        async function verifyDocAccess(){
-            if(!pendingDocAuth) return;
-            const email = document.getElementById('modal-email').value.trim().toLowerCase();
-            const pin = document.getElementById('modal-pin').value.trim();
-            const {doc,format} = pendingDocAuth;
-            try{
-                const res = await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'verifyDocAccess',email,pin,docCode:doc.code})});
-                const data = await res.json();
-                if(!data.ok || !data.authorized) throw new Error(data.error || 'ยืนยันตัวตนไม่สำเร็จ');
-            }catch(e){
-                const err = document.getElementById('modal-error'); err.textContent = e.message; err.classList.remove('hidden'); return;
-            }
-            unlockedTokens.add(`${email}::${doc.code}::${format}`);
-            closeDocModal(); renderTable();
-        }
-        function renderTable(){
-            const dept = document.getElementById('dept-select').value || 'ALL';
-            const type = document.getElementById('type-select').value || 'ALL';
-            const q = document.getElementById('search-input').value.trim().toLowerCase();
-            const filtered = DOCS.filter(d=>(dept==='ALL'||d.dept===dept)&&(type==='ALL'||d.type===type)&&(!q||d.code.toLowerCase().includes(q)||d.nameTh.toLowerCase().includes(q)));
-            document.getElementById('doc-count').textContent = `พบ ${filtered.length} รายการ`;
-            document.getElementById('docs-tbody').innerHTML = filtered.map(d=>`<tr>
-                <td class="p-3.5 text-center font-semibold">${d.dept}</td>
-                <td class="p-3.5 text-center"><span class="rounded border px-2 py-0.5 text-[11px] font-bold ${DOC_TYPES[d.type]?.badge||''}">${DOC_TYPES[d.type]?.abbr||d.type}</span></td>
-                <td class="p-3.5 font-bold text-[#071b87]">${d.code}</td>
-                <td class="p-3.5">${escapeHtml(currentLang==='th'?d.nameTh:d.nameEn)}</td>
-                <td class="p-2.5 text-center border-l">${fileIcon(d,'PDF')}</td>
-                <td class="p-2.5 text-center border-l">${fileIcon(d,'WORD')}</td>
-                <td class="p-2.5 text-center border-l border-r">${fileIcon(d,'EXCEL')}</td>
-                <td class="p-3.5 text-center">${d.reqDate}</td><td class="p-3.5 text-center">${d.effDate}</td><td class="p-3.5 text-center">${d.rev}</td>
-                <td class="p-3.5 text-center"><span class="rounded border px-2.5 py-0.5 text-[11px] font-bold ${CONTROL_STYLE[d.control]||''}">${d.control}</span></td>
-            </tr>`).join('');
-        }
+        function fileIcon(doc, format) {
+    if (!doc[format.toLowerCase()]) {
+        return `<span class="text-slate-400 font-medium">${EMPTY_FILE_LABEL}</span>`;
+    }
+    const locked = Boolean(doc.lock && doc.lock[format]);
+    const unlocked = !locked || unlockedTokens.has(`${currentUserEmail}::${doc.code}::${format}`);
+
+    const palette = {
+        PDF:   { label: 'PDF', cls: 'border-red-200 bg-red-50/80 text-red-600 hover:bg-red-100' },
+        WORD:  { label: 'W',   cls: 'border-blue-200 bg-blue-50/80 text-blue-700 hover:bg-blue-100' },
+        EXCEL: { label: 'X',   cls: 'border-emerald-200 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-100' }
+    }[format];
+
+    const lockBadge = locked
+        ? `<span class="ml-1 text-[10px]" title="${unlocked ? 'ปลดล็อกแล้ว' : 'ล็อกไว้'}">${unlocked ? '🔓' : '🔒'}</span>`
+        : '';
+
+    return `
+        <button type="button"
+            onclick="handleOpenFile('${doc.code}','${format}')"
+            class="inline-flex items-center justify-center rounded-md border px-2 py-1 text-[11px] font-bold transition ${palette.cls}">
+            ${palette.label}${lockBadge}
+        </button>`;
+}
+
+function renderTable() {
+    const dept = document.getElementById('dept-select').value || 'ALL';
+    const type = document.getElementById('type-select').value || 'ALL';
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const filtered = DOCS.filter(d =>
+        (dept === 'ALL' || d.dept === dept) &&
+        (type === 'ALL' || d.type === type) &&
+        (!q || d.code.toLowerCase().includes(q) || d.nameTh.toLowerCase().includes(q))
+    );
+
+    document.getElementById('dept-title').textContent = dept;
+    document.getElementById('dept-code').textContent = DEPT_META[dept]?.[currentLang] || dept;
+    document.getElementById('doc-count').textContent = `พบ ${filtered.length} รายการ`;
+
+    const tableEl = document.getElementById('docs-tbody')?.closest('table');
+    if (tableEl) tableEl.classList.add('ddc-odc-grid');
+
+    document.getElementById('docs-tbody').innerHTML = filtered.map(d => {
+        const typeMeta = DOC_TYPES[d.type] || { abbr: d.type, badge: 'bg-slate-50 text-slate-700 border-slate-200' };
+        const ctrlCls = CONTROL_STYLE[d.control] || 'bg-slate-100 text-slate-700 border-slate-200';
+        return `
+            <tr class="hover:bg-slate-50/70 transition">
+                <td class="p-3.5 text-center font-semibold text-slate-700">${escapeHtml(d.dept)}</td>
+                <td class="p-3.5 text-center">
+                    <span class="inline-block rounded-md border px-2 py-0.5 text-[11px] font-bold ${typeMeta.badge}">${escapeHtml(typeMeta.abbr)}</span>
+                </td>
+                <td class="p-3.5 font-bold text-[#071b87]">
+    <div>${escapeHtml(d.code)}</div>
+    <span class="mt-0.5 inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold ${folderBadgeClass(d.folder || d.type)}">
+        📁 ${escapeHtml(d.folder || d.dept)}
+    </span>
+</td>
+                <td class="p-3.5 text-slate-800">${escapeHtml(currentLang === 'th' ? d.nameTh : d.nameEn)}</td>
+                <td class="p-2.5 text-center">${fileIcon(d, 'PDF')}</td>
+                <td class="p-2.5 text-center">${fileIcon(d, 'WORD')}</td>
+                <td class="p-2.5 text-center">${fileIcon(d, 'EXCEL')}</td>
+                <td class="p-3.5 text-center text-slate-600">${escapeHtml(d.reqDate)}</td>
+                <td class="p-3.5 text-center text-slate-600">${escapeHtml(d.effDate)}</td>
+                <td class="p-3.5 text-center font-semibold text-slate-700">${escapeHtml(d.rev)}</td>
+                <td class="p-3.5 text-center">
+                    <span class="inline-block rounded-md border px-2.5 py-0.5 text-[11px] font-bold ${ctrlCls}">${escapeHtml(d.control)}</span>
+                </td>
+            </tr>`;
+    }).join('') || `<tr><td colspan="11" class="p-8 text-center text-slate-400">ไม่พบเอกสาร</td></tr>`;
+}
         function renderAdminTable(){
             document.getElementById('admin-tbody').innerHTML = DOCS.map(d=>`<tr>
                 <td class="p-3 font-bold text-[#071b87]">${d.code}</td><td class="p-3">${escapeHtml(d.nameTh)}</td>
