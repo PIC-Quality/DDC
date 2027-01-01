@@ -881,49 +881,26 @@
             return `${prefix}${String(maxSeq + 1).padStart(2, '0')}`;
         }
 
-        function getLinkedIdcCode(typeVal, dept, extraCodes = [], revNo = '01') {
-    const typeAbbr = normalizeDocTypeAbbr(typeVal || 'QP');
-    const effectiveDept = dept === 'ALL' ? 'QA' : (dept || 'QA');
-
-    let maxOdcNum = 0;
-    DOCS.forEach(d => {
-        const docDept = String(d.dept || '').toUpperCase();
-        const docTypeAbbr = normalizeDocTypeAbbr(d.type || d.folder || '');
-        if (docDept === effectiveDept && docTypeAbbr === typeAbbr) {
-            const codeStr = String(d.code || '').toUpperCase();
-            const m = codeStr.match(new RegExp(`^${typeAbbr}-${effectiveDept}-(\\d+)`)) || codeStr.match(/(\d+)(?!.*\d)/);
-            if (m) maxOdcNum = Math.max(maxOdcNum, parseInt(m[1], 10));
-        }
-    });
-
-    const prefix = `${typeAbbr}-${effectiveDept}-`;
-    let maxIdcNum = maxOdcNum;
-    const existingRevsForMax = [];
-
-    [...idcDocs.map(x => x.idcCode), ...extraCodes].forEach(code => {
-        const upper = String(code || '').toUpperCase();
-        if (upper.startsWith(prefix)) {
-            const parts = upper.split('-');
-            const docNo = parseInt(parts[2], 10);
-            if (!Number.isNaN(docNo)) {
-                if (docNo > maxIdcNum) {
-                    maxIdcNum = docNo;
-                    existingRevsForMax.length = 0;
+        function getLinkedIdcCode(typeVal, dept, extraCodes = []) {
+            const typeAbbr = normalizeDocTypeAbbr(typeVal || 'QP');
+            const effectiveDept = dept === 'ALL' ? 'QA' : (dept || 'QA');
+            let maxOdcNum = 0;
+            DOCS.forEach(d => {
+                if (d.dept === effectiveDept && normalizeDocTypeAbbr(d.type) === typeAbbr) {
+                    const m = String(d.code || '').match(/(\d+)$/);
+                    if (m) maxOdcNum = Math.max(maxOdcNum, parseInt(m[1], 10));
                 }
-                if (docNo === maxIdcNum && parts[3]) {
-                    existingRevsForMax.push(parseInt(parts[3], 10) || 0);
+            });
+            const prefix = `${typeAbbr}-${effectiveDept}-`;
+            let maxIdcNum = maxOdcNum;
+            [...idcDocs.map(x => x.idcCode), ...extraCodes].forEach(code => {
+                if (String(code || '').startsWith(prefix)) {
+                    const docNo = parseInt(String(code).split('-')[2], 10);
+                    if (!Number.isNaN(docNo)) maxIdcNum = Math.max(maxIdcNum, docNo);
                 }
-            }
+            });
+            return `${typeAbbr}-${effectiveDept}-${String(maxIdcNum + 1).padStart(2, '0')}-01`;
         }
-    });
-
-    const nextDocNum = String(maxIdcNum + 1).padStart(2, '0');
-    const nextRev = revNo
-        ? String(revNo).padStart(2, '0')
-        : String((existingRevsForMax.length ? Math.max(...existingRevsForMax) : 0) + 1).padStart(2, '0');
-
-    return `${typeAbbr}-${effectiveDept}-${nextDocNum}-${nextRev}`;
-}
 
         function syncIdcToOdc(idcItem) {
             if (!idcItem || idcItem.status !== 'เผยแพร่แล้ว' || DOCS.some(d => d.code === idcItem.idcCode)) return;
@@ -940,7 +917,6 @@
             ['newsletter', 'odc', 'idc', 'dar', 'admin'].forEach(k => {
                 document.getElementById(`view-${k}`).classList.toggle('hidden', k !== tab);
             });
-            if (tab === 'odc') { renderTable(); startAutoOdcSync(); }
             ['newsletter', 'odc', 'idc', 'dar'].forEach(k => {
                 const btn = document.getElementById(`tab-${k}`);
                 btn.className = k === tab
@@ -1073,47 +1049,29 @@ function startAutoOdcSync() {
         if (isLoggedIn && isOdcVisible) loadOdcFilesFromDrive(false);
     }, 60000);
 }
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                const isOdcVisible = !document.getElementById('view-odc')?.classList.contains('hidden');
-                const isLoggedIn = !document.getElementById('ddc-page')?.classList.contains('hidden');
-                if (isLoggedIn && isOdcVisible) loadOdcFilesFromDrive(false);
-            }
-        });
 
         function renderIdcRequestRows() {
-    const container = document.getElementById('idc-request-rows');
-    const deptEntries = Object.entries(DEPT_META).filter(([k]) => k !== 'ALL');
-    const typeEntries = Object.entries(DOC_TYPES).filter(([k]) => k !== 'ALL');
-    const assignedCodes = [];
-
-    container.innerHTML = idcRequestRows.map((row, idx) => {
-        const code = getLinkedIdcCode(row.type || 'QP', row.dept || 'QA', assignedCodes, '01');
-        assignedCodes.push(code);
-        return `
-            <div class="flex flex-col lg:flex-row lg:items-center gap-2">
-                <select onchange="updateIdcRequestField(${idx},'dept',this.value)"
-                    class="w-full lg:w-20 shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#071b87]">
-                    ${deptEntries.map(([k]) => `<option value="${k}" ${row.dept===k?'selected':''}>${k}</option>`).join('')}
-                </select>
-                <select onchange="updateIdcRequestField(${idx},'type',this.value)"
-                    class="w-full lg:w-20 shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#071b87]">
-                    ${typeEntries.map(([k,v]) => `<option value="${k}" ${row.type===k?'selected':''}>${v.abbr}</option>`).join('')}
-                </select>
-                <input type="text" readonly value="${escapeHtml(code)}"
-                    class="w-full lg:w-36 shrink-0 rounded-lg border border-slate-200 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-[#071b87]">
-                <input type="text" value="${escapeHtml(row.title||'')}" oninput="updateIdcRequestField(${idx},'title',this.value)"
-                    placeholder="ระบุชื่อเอกสารขาเข้าเพื่อจัดทำและเผยแพร่"
-                    class="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#071b87]">
-                <input type="date" value="${escapeHtml(row.receivedDate||'2026-12-30')}" onchange="updateIdcRequestField(${idx},'receivedDate',this.value)"
-                    class="w-full lg:w-36 shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#071b87]">
-                <div class="flex items-center gap-1.5 shrink-0">
-                    ${idcRequestRows.length>1?`<button type="button" onclick="removeIdcRequestRow(${idx})" class="h-8 w-8 rounded-lg border border-red-200 bg-white font-bold text-red-600">−</button>`:''}
-                    ${idx===idcRequestRows.length-1?`<button type="button" onclick="addIdcRequestRow()" class="h-8 w-8 rounded-lg bg-[#071b87] font-bold text-white">+</button>`:''}
-                </div>
-            </div>`;
-    }).join('');
-}
+            const container = document.getElementById('idc-request-rows');
+            const deptEntries = Object.entries(DEPT_META).filter(([k]) => k !== 'ALL');
+            const typeEntries = Object.entries(DOC_TYPES).filter(([k]) => k !== 'ALL');
+            const assignedCodes = [];
+            container.innerHTML = idcRequestRows.map((row, idx) => {
+                const code = getLinkedIdcCode(row.type || 'QP', row.dept || 'QA', assignedCodes);
+                assignedCodes.push(code);
+                return `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+                        <div class="lg:col-span-1"><select onchange="updateIdcRequestField(${idx},'dept',this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-bold">${deptEntries.map(([k]) => `<option value="${k}" ${row.dept===k?'selected':''}>${k}</option>`).join('')}</select></div>
+                        <div class="lg:col-span-1"><select onchange="updateIdcRequestField(${idx},'type',this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-xs font-bold">${typeEntries.map(([k,v]) => `<option value="${k}" ${row.type===k?'selected':''}>${v.abbr}</option>`).join('')}</select></div>
+                        <div class="lg:col-span-2"><input type="text" readonly value="${escapeHtml(code)}" class="w-full rounded-xl border border-slate-200 bg-sky-50 px-3 py-2.5 text-xs font-bold text-[#071b87]"></div>
+                        <div class="lg:col-span-5"><input type="text" value="${escapeHtml(row.title||'')}" oninput="updateIdcRequestField(${idx},'title',this.value)" placeholder="ระบุชื่อเอกสารขาเข้าเพื่อจัดทำและเผยแพร่" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs"></div>
+                        <div class="lg:col-span-2"><input type="date" value="${escapeHtml(row.receivedDate||'2026-12-30')}" onchange="updateIdcRequestField(${idx},'receivedDate',this.value)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs"></div>
+                        <div class="lg:col-span-1 flex gap-1.5">
+                            ${idcRequestRows.length>1?`<button type="button" onclick="removeIdcRequestRow(${idx})" class="h-[40px] w-[40px] rounded-xl border border-red-200 bg-white font-bold text-red-600">−</button>`:''}
+                            ${idx===idcRequestRows.length-1?`<button type="button" onclick="addIdcRequestRow()" class="h-[40px] w-[40px] rounded-xl bg-[#071b87] font-bold text-white">+</button>`:''}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
 
         function addIdcRequestRow() { idcRequestRows.push({ dept: 'QA', type: 'QP', title: '', receivedDate: '2026-12-30' }); renderIdcRequestRows(); }
         function removeIdcRequestRow(idx) { if (idcRequestRows.length > 1) { idcRequestRows.splice(idx, 1); renderIdcRequestRows(); } }
@@ -1390,22 +1348,16 @@ function renderTable() {
             }).catch(() => {});
             await refreshCurrentUserPermission();
             showDashboard();
-            startAutoOdcSync();
+            loadOdcFilesFromDrive();
         }
         function showDashboard(){ document.getElementById('login-page').classList.add('hidden'); document.getElementById('ddc-page').classList.remove('hidden'); document.getElementById('current-user-badge').textContent = currentUserEmail; switchTab('odc'); }
-        function showLogin() {
-    if (odcSyncTimer) { clearInterval(odcSyncTimer); odcSyncTimer = null; }
-    unlockedTokens.clear();
-    document.getElementById('ddc-page').classList.add('hidden');
-    document.getElementById('login-page').classList.remove('hidden');
-}
+        function showLogin(){ unlockedTokens.clear(); document.getElementById('ddc-page').classList.add('hidden'); document.getElementById('login-page').classList.remove('hidden'); }
 
         populateSelects();
         renderNewsletterSystem();
         renderTable();
         renderIdcRequestRows();
         renderIdcTable();
-        
     </script>
 </body>
 </html>
